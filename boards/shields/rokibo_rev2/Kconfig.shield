@@ -1,0 +1,5 @@
+config SHIELD_ROKIBO_REV2_LEFT
+    def_bool $(shields_list_contains,rokibo_rev2_left)
+
+config SHIELD_ROKIBO_REV2_RIGHT
+    def_bool $(shields_list_contains,rokibo_rev2_right)

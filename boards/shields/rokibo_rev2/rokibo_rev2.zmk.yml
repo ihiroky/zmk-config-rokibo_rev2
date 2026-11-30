@@ -1,0 +1,13 @@
+file_format: "1"
+id: rokibo_rev2
+name: rokibo_rev2
+type: shield
+url: https://github.com/ihiroky/rokibo
+requires: [seeeduino_xiao_ble]
+features:
+  - keys
+  - pointer
+  - studio
+siblings:
+  - rokibo_rev2_left
+  - rokibo_rev2_right
