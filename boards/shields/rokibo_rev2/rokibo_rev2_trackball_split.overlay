@@ -1,0 +1,11 @@
+// Applied after rokibo_rev2_right to forward motion for processing on the dongle.
+#undef ROKIBO_TRACKBALL_ACTIONS
+
+&trackball_listener {
+    status = "disabled";
+};
+
+&trackball_input {
+    status = "okay";
+    device = <&trackball>;
+};

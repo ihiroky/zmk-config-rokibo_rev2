@@ -27,5 +27,12 @@ include:
     shield: rokibo_rev2_left rgbled_adapter
     artifact-name: rokibo_rev2-left
   - board: seeeduino_xiao_ble
+    shield: rokibo_rev2_right rokibo_rev2_trackball_split rgbled_adapter
+    artifact-name: rokibo_rev2-right-peripheral
+  - board: seeeduino_xiao_ble
+    shield: rokibo_rev2_dongle
+    snippet: studio-rpc-usb-uart
+    artifact-name: rokibo_rev2-dongle
+  - board: seeeduino_xiao_ble
     shield: settings_reset
     artifact-name: rokibo_rev2-reset

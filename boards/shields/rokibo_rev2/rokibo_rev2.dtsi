@@ -7,20 +7,6 @@
         zmk,physical-layout = &default_layout;
     };
 
-    kscan0: kscan {
-        compatible = "zmk,kscan-gpio-matrix";
-        label = "KSCAN";
-        diode-direction = "col2row";
-        wakeup-source;
-
-        row-gpios
-            = <&xiao_d 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            , <&xiao_d 9 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            , <&xiao_d 8 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            , <&xiao_d 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
-            ;
-    };
-
     default_transform: default_transform {
         compatible = "zmk,matrix-transform";
         columns = <11>;
@@ -38,13 +24,15 @@
         compatible = "zmk,input-listener";
         status = "disabled";
     };
-};
+    trackball_split {
+        #address-cells = <1>;
+        #size-cells = <0>;
 
-&spi0 {
-    status = "disabled";
-
-    trackball: trackball@0 {
-        status = "disabled";
-        reg = <0>;
+        // ZMK v0.3 uses zero as the pending BLE input slot's ID.
+        trackball_input: input@1 {
+            compatible = "zmk,input-split";
+            status = "disabled";
+            reg = <1>;
+        };
     };
 };

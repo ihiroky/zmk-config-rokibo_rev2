@@ -1,0 +1,82 @@
+# Rokibo Rev.2 の ZMK ファームウェア
+
+rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにするドングル構成を、同じキーマップでビルドできます。
+**Central**は左右のキー位置をキーマップで解釈し、アクティブレイヤーを管理して、USBまたはBluetoothでホストにキーやポインターの入力を送ります。
+**Peripheral**はキー位置やセンサーの入力をBLEでcentralに送ります。
+
+## 構成と書き込むUF2
+
+| 書き込み先 | right central構成 | ドングル構成 |
+| --- | --- | --- |
+| right | `rokibo_rev2-right.uf2` | `rokibo_rev2-right-peripheral.uf2` |
+| left | `rokibo_rev2-left.uf2` | `rokibo_rev2-left.uf2` |
+| ドングル | — | `rokibo_rev2-dongle.uf2` |
+
+GitHub Actionsは、[build.yaml](build.yaml)の5ターゲットをまとめてビルドします。
+表の4ファイルに加え、設定消去用の`rokibo_rev2-reset.uf2`が生成されます。
+すべてのターゲットのボード名は`seeeduino_xiao_ble`です。
+
+## キーとトラックボールの処理
+
+| 機能 | right central構成 | ドングル構成 |
+| --- | --- | --- |
+| キーの読み取り | rightとleftがそれぞれ担当 | rightとleftがそれぞれ担当 |
+| キーマップとレイヤーの管理 | right | ドングル |
+| PMW3610の読み取り | right | right |
+| カーソル移動、スクロール、修飾キー付きのボール操作 | right | rightが移動量をBLEで送り、ドングルが動作を判定 |
+| USB/Bluetooth HIDとZMK Studio | right | ドングル |
+| RGBステータス表示 | rightとleft | rightとleft |
+
+ドングル構成では、rightの`zmk,input-split`がPMW3610のX/Y移動量を転送します。
+ドングルの入力リスナーは、その移動量をカーソル移動、`SCROLL_MACRO`レイヤーでの横・縦スクロール、またはベースレイヤーでの修飾キー付きのボール操作に変換します。
+ボール操作の割り当ては、ワークスペース操作、ズーム、コピーと貼り付けを含め、両構成で共通です。
+左右のRGB LEDはバッテリーや接続状態の表示に使われます。
+ドングル構成では、レイヤー状態はドングルが管理するため、左右のLEDにレイヤー色は表示されません。
+
+## ドングル構成での右側の電池持ち
+
+right centralをホストにBLE接続する場合、rightはleftとの分割接続とホストとの接続を維持します。
+ドングル構成ではrightのBLE接続先はドングル1台です。
+ZMKのnice!nano測定データでは、接続中の待機電流のうち通信分は、ホスト1台と接続したcentralが約0.51 mA、peripheralが約0.02 mAで、差は約0.49 mAです。 [ZMKの電流データ](https://github.com/zmkfirmware/zmk/blob/main/docs/src/data/power.js)
+
+RokiboのPMW3610は、ボールの動きが止まってから約1秒でRUNからREST1へ移る設定です。
+センサー単体の典型電流は1.8 V側でRUNが600 µA、REST1が36 µA、REST2が16 µA、REST3が7 µAです。
+両構成でセンサーが休止すると、右側全体の待機電流に占めるBLEの割合が大きくなり、ドングル化による電池持ちの差が出やすくなります。
+ボール操作中は両構成でセンサーが動作し、ドングル構成のrightは移動量をBLEで送ります。 [右側のセンサー設定](boards/shields/rokibo_rev2/rokibo_rev2_right.conf#L16) [PMW3610データシート](https://www.alldatasheet.com/html-pdf/899003/PIXART/PMW3610DM-SUDU/1597/7/PMW3610DM-SUDU.html)
+
+ZMK Power Profilerでnice!60、split、250 mAh、ホスト1台、ディープスリープ50%、照明とディスプレイなしを指定すると、平均電流はcentralが約263 µA、peripheralが約37 µAです。
+電池持ちは約34日と約238日で、約7.1倍の差になります。
+この50%は、BLE接続を切るキーボード全体のディープスリープに入っている時間の割合です。
+Rokiboのrightでは両構成ともディープスリープを有効にしており、無操作のタイムアウトはZMK既定の15分です。 [ZMK Power Profiler](https://zmk.dev/power-profiler) [計算式](https://github.com/zmkfirmware/zmk/blob/main/docs/src/components/power-estimate.js) [Rokiboのスリープ設定](config/rokibo_rev2.conf#L1) [ZMK v0.3の電源管理設定](https://v0-3-branch.zmk.dev/docs/config/power)
+
+センサー、電源回路、RGBステータスLEDなどの影響を見るため、nice!60の試算にバッテリー側の平均電流を両構成で同じだけ足すと、20 µAの追加で電池持ちの差は約4.9倍、100 µAの追加で約2.6倍になります。
+これらは共通の消費電流を仮定した計算例です。
+Rokiboの実際の倍率を求めるには、右側のバッテリー端子で、BLE接続中の待機、ボール操作中、ディープスリープ中の平均電流を構成ごとに測り、各状態の時間割合で重み付けします。
+
+## 設定ファイルの担当
+
+| ファイル | 担当 |
+| --- | --- |
+| [config/rokibo_rev2.keymap](config/rokibo_rev2.keymap) | 両構成のキー配列、レイヤー、ボール操作の割り当て |
+| [rokibo_rev2.dtsi](boards/shields/rokibo_rev2/rokibo_rev2.dtsi) | 左右を合わせたキー位置変換、物理レイアウト、分割ポインティング入力のID |
+| [rokibo_rev2-matrix.dtsi](boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi)と左右のoverlay | 左右のマトリクス配線と、rightのPMW3610の配線 |
+| [rokibo_rev2_trackball_split.overlay](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.conf) | ドングル構成のrightをperipheralに変更し、トラックボール入力の転送を有効化 |
+| [rokibo_rev2_dongle.overlay](boards/shields/rokibo_rev2/rokibo_rev2_dongle.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_dongle.conf) | キーのないドングルのスキャン設定、2台のperipheralとのBLE接続、ポインティング入力の受信、ZMK Studio |
+| [src/trackball_processor.c](src/trackball_processor.c) | ドングルで受け取った移動量を、レイヤーと修飾キーに応じて処理 |
+| [src/pmw3610_peripheral.c](src/pmw3610_peripheral.c) | PMW3610ドライバをright peripheralでもリンクするための互換処理 |
+
+## Centralを切り替えるときの書き込み
+
+UF2を書き込むときは、USBでつないだ対象機器のリセットボタンを素早く2回押し、表示された外部ドライブにUF2をコピーします。
+
+1. right、left、ドングルに`rokibo_rev2-reset.uf2`を書き込み、以前のBLEボンドを消去します。
+   ドングルからright centralに戻す場合は、切り替え後に使うrightとleftをリセットし、ドングルの電源を切ります。
+   設定リセットではZMK Studioで保存したキーマップも消えるため、必要な変更は先にソースのキーマップに反映してください。
+2. 表に従って、使う機器それぞれに通常のUF2を書き込みます。
+3. 新しいcentralと左右のperipheralを起動します。
+   ドングル構成ではドングルをホストのUSBポートに挿します。
+   ドングルは起動時にUSB出力を優先します。USB HIDが使えないときは、接続済みのBLEホストに出力できます。
+4. 左右のキーとトラックボールの動作を確認します。
+   ホストとの接続にBluetoothを使う場合は、ホストに残っている古い`rokibo_rev2`の登録を削除してから、新しいcentralとペアリングします。
+
+書き込みとペアリングの詳細は[ZMK v0.3のドングル設定ガイド](https://v0-3-branch.zmk.dev/docs/development/hardware-integration/dongle)を参照してください。
