@@ -1,4 +1,4 @@
-description: Rokibo trackball scroll and key actions on the split central
+description: Rokibo trackball scroll on the split central
 
 compatible: "rokibo,input-processor-trackball"
 
@@ -13,24 +13,3 @@ properties:
     required: true
   invert-scroll-x:
     type: boolean
-
-child-binding:
-  properties:
-    layers:
-      type: array
-      required: true
-    modifiers:
-      type: array
-      default: []
-    bindings:
-      type: phandle-array
-      required: true
-    tick:
-      type: int
-      required: true
-    tap-ms:
-      type: int
-      default: 0
-    wait-ms:
-      type: int
-      default: 0

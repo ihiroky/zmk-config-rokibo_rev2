@@ -1,6 +1,6 @@
 #include "rokibo_rev2.dtsi"
 
-#define ROKIBO_TRACKBALL_ACTIONS
+#define ROKIBO_TRACKBALL_SCROLL
 
 / {
     kscan0: kscan {
