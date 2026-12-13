@@ -3,3 +3,9 @@ config SHIELD_ROKIBO_REV2_LEFT
 
 config SHIELD_ROKIBO_REV2_RIGHT
     def_bool $(shields_list_contains,rokibo_rev2_right)
+
+config SHIELD_ROKIBO_REV2_TRACKBALL_SPLIT
+    def_bool $(shields_list_contains,rokibo_rev2_trackball_split)
+
+config SHIELD_ROKIBO_REV2_DONGLE
+    def_bool $(shields_list_contains,rokibo_rev2_dongle)

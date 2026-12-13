@@ -1,4 +1,8 @@
-#include "rokibo_rev2.dtsi"
+#include "rokibo_rev2-matrix.dtsi"
+
+&spi0 {
+    status = "disabled";
+};
 
 &kscan0 {
     col-gpios

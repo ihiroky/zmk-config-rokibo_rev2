@@ -1,4 +1,6 @@
-#include "rokibo_rev2.dtsi"
+#include "rokibo_rev2-matrix.dtsi"
+
+#define ROKIBO_TRACKBALL_ACTIONS
 
 &default_transform {
     col-offset = <6>;
@@ -14,12 +16,9 @@
         ;
 };
 
-/ {
-    trackball_listener {
-        status = "okay";
-        compatible = "zmk,input-listener";
-        device = <&trackball>;
-    };
+&trackball_listener {
+    status = "okay";
+    device = <&trackball>;
 };
 
 &pinctrl {

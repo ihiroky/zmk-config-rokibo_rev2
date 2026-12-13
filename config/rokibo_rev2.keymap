@@ -15,6 +15,7 @@
     tapping-term-ms = <200>;
     quick-tap-ms = <200>;
 };
+#ifdef ROKIBO_TRACKBALL_ACTIONS
 &trackball {
     scroll-layers = <6>;
     workspace_actions {
@@ -50,6 +51,7 @@
         bindings = <&kp END>, <&kp HOME>, <&kp LC(C)>, <&kp LC(V)>;
     };
 };
+#endif
 
 
 / {
