@@ -33,6 +33,12 @@ GitHub Actionsは、[build.yaml](build.yaml)の5ターゲットをまとめて�
 左右のRGB LEDはバッテリーや接続状態の表示に使われます。
 ドングル構成では、レイヤー状態はドングルが管理するため、左右のLEDにレイヤー色は表示されません。
 
+## USB接続時に左右の電池残量を表示する
+
+[zmk-split-battery-tray](https://github.com/bogamie/zmk-split-battery-tray)を使うと、GNOMEのトップバーに左右の電池残量を表示できます。
+拡張とudevルールをインストールし、ドングルに新しい`rokibo_rev2-dongle.uf2`を書き込んでUSBで接続します。
+左右の表示が逆の場合は、拡張の設定で `Swap left and right` を有効にします。
+
 ## ドングル構成での右側の電池持ち
 
 right centralをホストにBLE接続する場合、rightはleftとの分割接続とホストとの接続を維持します。
