@@ -9,13 +9,37 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: v0.3-branch
+      revision: acfd8e5ea76cf23ad1c9b6b99848f97a95224257 # v0.3-branch
       import: app/west.yml
+    # Override the branch in ZMK's manifest while keeping its module filter.
+    - name: zephyr
+      remote: zmkfirmware
+      revision: dacab4875df72109b96cc8977547a0dc04875bcd # v3.5.0+zmk-fixes
+      import:
+        name-blocklist:
+          - ci-tools
+          - hal_altera
+          - hal_cypress
+          - hal_infineon
+          - hal_microchip
+          - hal_nxp
+          - hal_openisa
+          - hal_silabs
+          - hal_xtensa
+          - hal_st
+          - hal_ti
+          - loramac-node
+          - mcuboot
+          - mcumgr
+          - net-tools
+          - openthread
+          - edtt
+          - trusted-firmware-m
     - name: zmk-pmw3610-driver
       remote: ihiroky
-      revision: main
+      revision: dd4c3d3d509bba8430d68b6a6870bb6ed275eda8 # main
     - name: zmk-rgbled-widget
       remote: caksoylar
-      revision: v0.3-branch
+      revision: 8756cb7b8114069fa3c25c6f6c990f24988fceff # v0.3-branch
   self:
     path: config
