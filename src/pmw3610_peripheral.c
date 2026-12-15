@@ -9,7 +9,7 @@ BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL),
 
 #define COUNT_CHILD(node) +1
 BUILD_ASSERT((0 DT_FOREACH_CHILD(DT_NODELABEL(trackball), COUNT_CHILD)) == 0,
-             "Trackball actions must be configured on the dongle");
+             "The trackball peripheral must forward motion without local actions");
 
 // The PMW3610 fork calls these APIs even when no layer actions are configured.
 // ZMK only links their implementations on the central. This build forwards motion.
