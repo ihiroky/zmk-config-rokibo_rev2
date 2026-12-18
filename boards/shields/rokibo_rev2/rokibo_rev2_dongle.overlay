@@ -1,6 +1,7 @@
 #include "rokibo_rev2.dtsi"
 
 #define ROKIBO_TRACKBALL_SCROLL
+#define ROKIBO_TRACKBALL_RUNTIME
 
 / {
     kscan0: kscan {
@@ -10,7 +11,7 @@
         events = <0>;
     };
 
-    trackball: trackball_motion {
+    trackball_motion: trackball_motion {
         compatible = "rokibo,input-processor-trackball";
         #input-processor-cells = <0>;
         scroll-tick = <16>;
@@ -21,7 +22,6 @@
 &trackball_listener {
     status = "okay";
     device = <&trackball_input>;
-    input-processors = <&trackball>;
 };
 
 &trackball_input {

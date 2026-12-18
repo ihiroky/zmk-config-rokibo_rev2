@@ -16,45 +16,24 @@
     quick-tap-ms = <200>;
 };
 #ifdef ROKIBO_TRACKBALL_SCROLL
-&trackball {
-    scroll-layers = <6>;
-#ifdef ROKIBO_TRACKBALL_ACTIONS
-    workspace_actions {
-        layers = <0>;
-        modifiers = <LEFT_GUI>;
-        tick = <75>;
-        tap-ms = <30>;
-        wait-ms = <333>;
-        bindings = <&kp PAGE_UP>, <&kp PAGE_DOWN>, <&none>, <&none>;
-    };
-    zoom_actions {
-        layers = <0>;
-        modifiers = <LEFT_CONTROL>;
-        tick = <75>;
-        tap-ms = <30>;
-        wait-ms = <333>;
-        bindings = <&kp NUMBER_0>, <&kp NUMBER_0>, <&kp JP_PLUS>, <&kp JP_MINUS>;
-    };
-    zoom_alt_actions {
-        layers = <0>;
-        modifiers = <LEFT_ALT>;
-        tick = <75>;
-        tap-ms = <30>;
-        wait-ms = <333>;
-        bindings = <&kp LC(NUMBER_0)>, <&kp LC(NUMBER_0)>, <&kp LC(JP_CARET)>, <&kp LC(JP_MINUS)>;
-    };
-    copy_paste_actions {
-        layers = <0>;
-        modifiers = <LEFT_SHIFT>;
-        tick = <75>;
-        tap-ms = <30>;
-        wait-ms = <333>;
-        bindings = <&kp END>, <&kp HOME>, <&kp LC(C)>, <&kp LC(V)>;
-    };
-#endif
+&trackball_motion {
+    scroll-layers = <6>; // SCROLL_MACRO
 };
 #endif
 
+#ifdef ROKIBO_TRACKBALL_RUNTIME
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <input/processors/runtime-input-processor.dtsi>
+
+&scroll_runtime_input_processor {
+    // The trackball processor already converts sensor counts to wheel ticks.
+    scale-divisor = <1>;
+};
+
+&trackball_listener {
+    input-processors = <&trackball_motion &mouse_runtime_input_processor &scroll_runtime_input_processor>;
+};
+#endif
 
 / {
     behaviors {

@@ -1,6 +1,20 @@
 name: Build ZMK firmware
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@edf5c0814fd3ea202e43aad2d68fd32e882a518c # v0.3
+    runs-on: ubuntu-latest
+    container:
+      image: zmkfirmware/zmk-build-arm:4.1@sha256:edb1c953438c6f720ddb79c3762f3972013b7fbbaf4fff3592fc869983e7afc5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build all firmware targets
+        run: python3 scripts/build-firmware.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: build/dya-studio/firmware/*.uf2
+          if-no-files-found: error

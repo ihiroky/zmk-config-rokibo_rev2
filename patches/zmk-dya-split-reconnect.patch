@@ -1,0 +1,357 @@
+Port split BLE reconnect recovery to cormoran/zmk main+dya.
+
+Based on youknowfred/zmk commits e96a20c and d62e565.
+
+diff --git a/app/src/split/bluetooth/central.c b/app/src/split/bluetooth/central.c
+index cdaf41d..3457308 100644
+--- a/app/src/split/bluetooth/central.c
++++ b/app/src/split/bluetooth/central.c
+@@ -695,7 +695,8 @@ static uint8_t split_central_battery_level_read_func(struct bt_conn *conn, uint8
+ 
+ #endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
+ 
+-static int split_central_subscribe(struct bt_conn *conn, struct bt_gatt_subscribe_params *params) {
++static int split_central_subscribe(struct bt_conn *conn, struct bt_gatt_subscribe_params *params,
++                                   bool required) {
+     atomic_set(params->flags, BT_GATT_SUBSCRIBE_FLAG_NO_RESUB);
+     int err = bt_gatt_subscribe(conn, params);
+     switch (err) {
+@@ -707,6 +708,9 @@ static int split_central_subscribe(struct bt_conn *conn, struct bt_gatt_subscrib
+         break;
+     default:
+         LOG_ERR("Subscribe failed (err %d)", err);
++        if (required) {
++            bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
++        }
+         break;
+     }
+ 
+@@ -753,6 +757,24 @@ static void update_peripherals_selected_physical_layout(struct k_work *_work) {
+ K_WORK_DEFINE(update_peripherals_selected_layouts_work,
+               update_peripherals_selected_physical_layout);
+ 
++static bool required_split_handles_ready(const struct peripheral_slot *slot) {
++    bool subscribed = slot->run_behavior_handle && slot->subscribe_params.value_handle &&
++                      slot->selected_physical_layout_handle;
++
++#if ZMK_KEYMAP_HAS_SENSORS
++    subscribed = subscribed && slot->sensor_subscribe_params.value_handle;
++#endif /* ZMK_KEYMAP_HAS_SENSORS */
++
++#if IS_ENABLED(CONFIG_ZMK_SPLIT_RELAY_EVENT)
++    subscribed = subscribed && slot->relay_event_subscribe_params.value_handle;
++#endif
++
++#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
++    subscribed = subscribed && slot->update_hid_indicators;
++#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
++    return subscribed;
++}
++
+ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
+                                                  const struct bt_gatt_attr *attr,
+                                                  struct bt_gatt_discover_params *params) {
+@@ -785,7 +807,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
+             slot->subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
+             slot->subscribe_params.notify = split_central_notify_func;
+             slot->subscribe_params.value = BT_GATT_CCC_NOTIFY;
+-            split_central_subscribe(conn, &slot->subscribe_params);
++            split_central_subscribe(conn, &slot->subscribe_params, true);
+ #if ZMK_KEYMAP_HAS_SENSORS
+         } else if (bt_uuid_cmp(chrc_uuid,
+                                BT_UUID_DECLARE_128(ZMK_SPLIT_BT_CHAR_SENSOR_STATE_UUID)) == 0) {
+@@ -798,7 +820,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
+             slot->sensor_subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
+             slot->sensor_subscribe_params.notify = split_central_sensor_notify_func;
+             slot->sensor_subscribe_params.value = BT_GATT_CCC_NOTIFY;
+-            split_central_subscribe(conn, &slot->sensor_subscribe_params);
++            split_central_subscribe(conn, &slot->sensor_subscribe_params, true);
+ #endif /* ZMK_KEYMAP_HAS_SENSORS */
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_RELAY_EVENT)
+         } else if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_RELAY_EVENT_UUID)) ==
+@@ -813,7 +835,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
+             slot->relay_event_subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
+             slot->relay_event_subscribe_params.notify = split_central_relay_event_notify_func;
+             slot->relay_event_subscribe_params.value = BT_GATT_CCC_NOTIFY;
+-            split_central_subscribe(conn, &slot->relay_event_subscribe_params);
++            split_central_subscribe(conn, &slot->relay_event_subscribe_params, true);
+ #endif
+ #if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+         } else if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_INPUT_EVENT_UUID)) ==
+@@ -862,7 +884,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
+             slot->batt_lvl_subscribe_params.value_handle = bt_gatt_attr_value_handle(attr);
+             slot->batt_lvl_subscribe_params.notify = split_central_battery_level_notify_func;
+             slot->batt_lvl_subscribe_params.value = BT_GATT_CCC_NOTIFY;
+-            split_central_subscribe(conn, &slot->batt_lvl_subscribe_params);
++            split_central_subscribe(conn, &slot->batt_lvl_subscribe_params, false);
+ 
+             slot->batt_lvl_read_params.func = split_central_battery_level_read_func;
+             slot->batt_lvl_read_params.handle_count = 1;
+@@ -904,8 +926,8 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
+                 input_slot->reg = cpf->description;
+                 input_slot->sub.notify = peripheral_input_event_notify_cb;
+                 input_slot->sub.value = BT_GATT_CCC_NOTIFY;
+-                int err = split_central_subscribe(conn, &input_slot->sub);
+-                if (err < 0) {
++                int err = split_central_subscribe(conn, &input_slot->sub, true);
++                if (err < 0 && err != -EALREADY) {
+                     LOG_WRN("Failed to subscribe to input notifications %d", err);
+                 }
+             }
+@@ -918,20 +940,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
+         break;
+     }
+ 
+-    bool subscribed = slot->run_behavior_handle && slot->subscribe_params.value_handle &&
+-                      slot->selected_physical_layout_handle;
+-
+-#if ZMK_KEYMAP_HAS_SENSORS
+-    subscribed = subscribed && slot->sensor_subscribe_params.value_handle;
+-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+-
+-#if IS_ENABLED(CONFIG_ZMK_SPLIT_RELAY_EVENT)
+-    subscribed = subscribed && slot->relay_event_subscribe_params.value_handle;
+-#endif
+-
+-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+-    subscribed = subscribed && slot->update_hid_indicators;
+-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
++    bool subscribed = required_split_handles_ready(slot);
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+     subscribed = subscribed && slot->batt_lvl_subscribe_params.value_handle;
+ #endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
+@@ -977,7 +986,12 @@ static uint8_t split_central_service_discovery_func(struct bt_conn *conn,
+ 
+     int err = bt_gatt_discover(conn, &slot->discover_params);
+     if (err) {
+-        LOG_ERR("Failed to start discovering split service characteristics (err %d)", err);
++        // Skinner39 fix (ZMK #718/#2776 family): see split_central_process_connection —
++        // a stalled discovery chain must not leave a mute-but-connected split.
++        LOG_ERR("Failed to start discovering split service characteristics (err %d), "
++                "disconnecting split link to retry",
++                err);
++        bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+     }
+     return BT_GATT_ITER_STOP;
+ }
+@@ -1002,7 +1016,13 @@ static void split_central_process_connection(struct bt_conn *conn) {
+ 
+         err = bt_gatt_discover(slot->conn, &slot->discover_params);
+         if (err) {
+-            LOG_ERR("Discover failed(err %d)", err);
++            // Skinner39 fix (ZMK #718/#2776 family): returning here left the link
++            // up but mute (no subscriptions), and with the slot occupied the
++            // central stops scanning — a permanent "connected but dead" split.
++            // Tear the connection down so the disconnect path releases the slot
++            // and the reconnect cycle retries cleanly.
++            LOG_ERR("Discover failed (err %d), disconnecting split link to retry", err);
++            bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+             return;
+         }
+     }
+@@ -1018,6 +1038,40 @@ static void split_central_process_connection(struct bt_conn *conn) {
+     start_scanning();
+ }
+ 
++/* Retry outside the Bluetooth callback after a transient scan failure. */
++static void scan_retry_work_cb(struct k_work *work) { start_scanning(); }
++static K_WORK_DELAYABLE_DEFINE(scan_retry_work, scan_retry_work_cb);
++
++static void check_split_subscription(struct bt_conn *conn, void *user_data) {
++    struct peripheral_slot *slot = peripheral_slot_for_conn(conn);
++    if (!slot || slot->state != PERIPHERAL_SLOT_STATE_CONNECTED) {
++        return;
++    }
++
++    bool subscribed = required_split_handles_ready(slot);
++#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
++    /* Only the peripherals that advertise an input characteristic need an input slot. */
++    for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
++        if (peripheral_input_slots[i].conn == conn && input_slot_is_pending(i)) {
++            subscribed = false;
++            break;
++        }
++    }
++#endif
++
++    if (!subscribed) {
++        LOG_WRN("Split notifications unavailable after discovery, disconnecting to retry");
++        bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
++    }
++}
++
++static void subscription_watchdog_cb(struct k_work *work) {
++    if (is_enabled) {
++        bt_conn_foreach(BT_CONN_TYPE_LE, check_split_subscription, NULL);
++    }
++}
++static K_WORK_DELAYABLE_DEFINE(subscription_watchdog_work, subscription_watchdog_cb);
++
+ static int stop_scanning(void) {
+     LOG_DBG("Stopping peripheral scanning");
+     is_scanning = false;
+@@ -1047,6 +1101,14 @@ static bool split_central_eir_found(const bt_addr_le_t *addr) {
+     // Stop scanning so we can connect to the peripheral device.
+     int err = stop_scanning();
+     if (err < 0) {
++        // Skinner39 fix (ZMK #718/#2776 family): bailing here used to strand the
++        // just-reserved slot in CONNECTING — every future reserve_peripheral_slot()
++        // then returns -ENOMEM and, with no scan running and nothing armed to retry,
++        // the central is wedged until power-cycle. Release the slot and retry the
++        // whole scan cycle from the work queue.
++        LOG_WRN("Scan stop failed (err %d); releasing slot %d and retrying scan", err, slot_idx);
++        release_peripheral_slot(slot_idx);
++        k_work_reschedule(&scan_retry_work, K_MSEC(500));
+         return false;
+     }
+ 
+@@ -1147,8 +1209,16 @@ static int start_scanning(void) {
+     // Start scanning otherwise.
+     is_scanning = true;
+     int err = bt_le_scan_start(BT_LE_SCAN_PASSIVE, split_central_device_found);
++    if (err == -EALREADY) {
++        return 0;
++    }
+     if (err < 0) {
+-        LOG_ERR("Scanning failed to start (err %d)", err);
++        // Don't leave is_scanning stuck true (it would make every future
++        // start_scanning() early-return "already running"). Clear it and retry
++        // shortly from the system work queue, where the controller accepts it.
++        LOG_ERR("Scanning failed to start (err %d), retrying in 500ms", err);
++        is_scanning = false;
++        k_work_reschedule(&scan_retry_work, K_MSEC(500));
+         return err;
+     }
+ 
+@@ -1180,14 +1250,29 @@ static void split_central_connected(struct bt_conn *conn, uint8_t conn_err) {
+ 
+     LOG_DBG("Connected: %s", addr);
+ 
+-    confirm_peripheral_slot_conn(conn);
++    // Skinner39 fix (ZMK #718/#2776 family): a connect that raced slot release
++    // has no slot to land in; process_connection would just log and leave an
++    // unsupervised live conn behind. Tear it down and rescan instead.
++    if (confirm_peripheral_slot_conn(conn) < 0) {
++        LOG_WRN("Connected with no reserved peripheral slot, disconnecting to retry");
++        bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
++        k_work_reschedule(&scan_retry_work, K_MSEC(500));
++        return;
++    }
++
+     split_central_process_connection(conn);
+     k_work_submit(&notify_status_work);
++    k_work_reschedule(&subscription_watchdog_work, K_SECONDS(10));
+ }
+ 
+ static void split_central_disconnected(struct bt_conn *conn, uint8_t reason) {
+     char addr[BT_ADDR_LE_STR_LEN];
+     int err;
++    int slot_index = peripheral_slot_index_for_conn(conn);
++    if (slot_index < 0) {
++        return;
++    }
++
+ 
+     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+ 
+@@ -1195,7 +1280,7 @@ static void split_central_disconnected(struct bt_conn *conn, uint8_t reason) {
+ 
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+     struct peripheral_event_wrapper ev = {
+-        .source = peripheral_slot_index_for_conn(conn),
++        .source = slot_index,
+         .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+                   .data = {.battery_event = {
+                                .level = 0,
+@@ -1450,6 +1535,8 @@ static int split_central_bt_set_enabled(bool enabled) {
+     if (enabled) {
+         return start_scanning();
+     } else {
++        k_work_cancel_delayable(&scan_retry_work);
++        k_work_cancel_delayable(&subscription_watchdog_work);
+         int err = stop_scanning();
+         if (err < 0) {
+             LOG_WRN("Failed to stop scanning for peripherals (%d)", err);
+diff --git a/app/src/split/bluetooth/peripheral.c b/app/src/split/bluetooth/peripheral.c
+index 0d3ad2d..ec936e0 100644
+--- a/app/src/split/bluetooth/peripheral.c
++++ b/app/src/split/bluetooth/peripheral.c
+@@ -75,15 +75,26 @@ static int start_advertising(bool low_duty) {
+ static bool low_duty_advertising = false;
+ static bool enabled = false;
+ 
++// Skinner39 fix (ZMK #718/#2776 family): advertising restart was single-shot —
++// one transient bt_le_adv_start() failure (e.g. directed advertising while the
++// stale connection object is still draining in the controller) silenced the
++// peripheral until power-cycle. Make the work item delayable and self-retry
++// until the start takes; -EALREADY means advertising is already live.
++static void advertising_cb(struct k_work *work);
++static K_WORK_DELAYABLE_DEFINE(advertising_work, advertising_cb);
++
+ static void advertising_cb(struct k_work *work) {
++    if (!enabled || is_connected) {
++        return;
++    }
++
+     const int err = start_advertising(low_duty_advertising);
+-    if (err < 0) {
+-        LOG_ERR("Failed to start advertising (%d)", err);
++    if (err < 0 && err != -EALREADY) {
++        LOG_ERR("Failed to start advertising (%d), retrying in 1s", err);
++        k_work_reschedule(&advertising_work, K_SECONDS(1));
+     }
+ }
+ 
+-K_WORK_DEFINE(advertising_work, advertising_cb);
+-
+ static void connected(struct bt_conn *conn, uint8_t err) {
+     is_connected = (err == 0);
+ 
+@@ -92,14 +103,14 @@ static void connected(struct bt_conn *conn, uint8_t err) {
+ 
+     if (err == BT_HCI_ERR_ADV_TIMEOUT && enabled) {
+         low_duty_advertising = true;
+-        k_work_submit(&advertising_work);
++        k_work_reschedule(&advertising_work, K_NO_WAIT);
+     }
+ }
+ 
+ static void recycled(void) {
+     if (enabled) {
+         low_duty_advertising = false;
+-        k_work_submit(&advertising_work);
++        k_work_reschedule(&advertising_work, K_NO_WAIT);
+     }
+ }
+ 
+@@ -114,6 +125,17 @@ static void disconnected(struct bt_conn *conn, uint8_t reason) {
+ 
+     raise_zmk_split_peripheral_status_changed(
+         (struct zmk_split_peripheral_status_changed){.connected = is_connected});
++
++    // Skinner39 fix (ZMK #718/#2776 family): advertising restart used to hinge
++    // solely on the .recycled callback (fires only when the dead conn object
++    // returns to the pool). If that is delayed or lost, the peripheral never
++    // advertises again. Rearm here as a backstop — recycled's immediate
++    // reschedule wins the race in the normal case, and advertising_cb guards
++    // against running while connected/disabled.
++    if (enabled) {
++        low_duty_advertising = false;
++        k_work_reschedule(&advertising_work, K_SECONDS(2));
++    }
+ }
+ 
+ static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_security_err err) {
+@@ -174,9 +196,11 @@ static int split_peripheral_bt_set_enabled(bool en) {
+ 
+     enabled = en;
+     if (en) {
+-        k_work_submit(&advertising_work);
++        k_work_reschedule(&advertising_work, K_NO_WAIT);
+         return 0;
+     } else {
++        k_work_cancel_delayable(&advertising_work);
++
+         struct bt_conn *conn = NULL;
+         bt_conn_foreach(BT_CONN_TYPE_LE, find_first_conn, &conn);
+         if (conn) {
