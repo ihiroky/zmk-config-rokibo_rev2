@@ -11,7 +11,7 @@ include:
     shield: rokibo_rev2_right rokibo_rev2_trackball_split rgbled_adapter
     artifact-name: rokibo_rev2-right-peripheral
   - board: xiao_ble//zmk
-    shield: rokibo_rev2_dongle
+    shield: rokibo_rev2_dongle rgbled_adapter
     snippet: rokibo-studio-usb
     artifact-name: rokibo_rev2-dongle
   - board: xiao_ble//zmk

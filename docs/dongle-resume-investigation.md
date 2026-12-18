@@ -17,7 +17,7 @@
 
 左右のRGB LEDは、起動時に電池残量に応じて緑、黄、赤のいずれかを表示し、分割BLEの接続状態を赤（切断）または青（接続）で示す。
 右の緑を見ていないことだけでは、ディープスリープに入っていたかは判定できない。
-青はBLEリンクの成立を示すため、入力通知の購読やWindowsへのHID送信の成否は別途確認する。 [LEDモジュールの仕様](https://github.com/caksoylar/zmk-rgbled-widget#features) [RokiboのLED設定](../boards/shields/rokibo_rev2/rokibo_rev2.conf#L18-L22)
+青はBLEリンクの成立を示すため、入力通知の購読やWindowsへのHID送信の成否は別途確認する。 [LEDモジュールの仕様](https://github.com/caksoylar/zmk-rgbled-widget#features) [RokiboのLED設定](https://github.com/ihiroky/zmk-config-rokibo_rev2/blob/f91840e/boards/shields/rokibo_rev2/rokibo_rev2.conf#L18-L22)
 
 ## 入力が止まり得る箇所
 
