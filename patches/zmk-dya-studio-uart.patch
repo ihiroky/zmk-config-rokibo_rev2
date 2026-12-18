@@ -1,0 +1,22 @@
+diff --git a/app/src/studio/uart_rpc_transport.c b/app/src/studio/uart_rpc_transport.c
+index 6dcac6d..dc57073 100644
+--- a/app/src/studio/uart_rpc_transport.c
++++ b/app/src/studio/uart_rpc_transport.c
+@@ -130,12 +130,15 @@ static void serial_cb(const struct device *dev, void *user_data) {
+             uint32_t claim_len = ring_buf_get_claim(tx_buf, &buf, tx_buf->size);
+ 
+             if (claim_len == 0) {
+-                continue;
++                break;
+             }
+ 
+             int sent = uart_fifo_fill(uart_dev, buf, claim_len);
+-
+             ring_buf_get_finish(tx_buf, MAX(sent, 0));
++            if (sent <= 0) {
++                /* CDC ACM drains its FIFO on the same work queue as this callback. */
++                break;
++            }
+         }
+     }
+ }

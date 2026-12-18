@@ -1,6 +1,8 @@
 // Applied after rokibo_rev2_right to forward motion for processing on the dongle.
 #undef ROKIBO_TRACKBALL_SCROLL
-#undef ROKIBO_TRACKBALL_ACTIONS
+#undef ROKIBO_TRACKBALL_RUNTIME
+
+/delete-node/ &trackball_motion;
 
 &trackball_listener {
     status = "disabled";

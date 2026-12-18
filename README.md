@@ -14,7 +14,8 @@ rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにす
 
 GitHub Actionsは、[build.yaml](build.yaml)の5ターゲットをまとめてビルドします。
 表の4ファイルに加え、設定消去用の`rokibo_rev2-reset.uf2`が生成されます。
-すべてのターゲットのボード名は`seeeduino_xiao_ble`です。
+すべてのターゲットは、Zephyr 4.1 の ZMK 用 XIAO BLE バリアント `xiao_ble//zmk` を使います。
+ローカルでも GitHub Actions と同じコンテナでビルドできます。 [ローカルビルド手順](docs/dya-studio-migration.md#ローカルビルド)
 
 ## キーとトラックボールの処理
 
@@ -36,6 +37,8 @@ right central構成では、ベースレイヤーでの修飾キー付きのボ�
 
 復帰後に入力が止まる場合の観測結果と切り分け手順は、[ドングル構成のスリープ復帰調査](docs/dongle-resume-investigation.md)を参照してください。
 
+DYA Studio の拡張機能を導入する方針と実機での確認手順は、[DYA Studio への移行計画](docs/dya-studio-migration.md)にまとめています。
+
 ## USB接続時に左右の電池残量を表示する
 
 [zmk-split-battery-tray](https://github.com/bogamie/zmk-split-battery-tray)を使うと、GNOMEのトップバーに左右の電池残量を表示できます。
@@ -56,7 +59,7 @@ RokiboのPMW3610は、ボールの動きが止まってから約1秒でRUNから
 ZMK Power Profilerでnice!60、split、250 mAh、ホスト1台、ディープスリープ50%、照明とディスプレイなしを指定すると、平均電流はcentralが約263 µA、peripheralが約37 µAです。
 電池持ちは約34日と約238日で、約7.1倍の差になります。
 この50%は、BLE接続を切るキーボード全体のディープスリープに入っている時間の割合です。
-Rokiboのrightでは両構成ともディープスリープを有効にしており、無操作のタイムアウトはZMK既定の15分です。 [ZMK Power Profiler](https://zmk.dev/power-profiler) [計算式](https://github.com/zmkfirmware/zmk/blob/main/docs/src/components/power-estimate.js) [Rokiboのスリープ設定](config/rokibo_rev2.conf#L1) [ZMK v0.3の電源管理設定](https://v0-3-branch.zmk.dev/docs/config/power)
+Rokiboのrightでは両構成ともディープスリープを有効にしており、無操作のタイムアウトはZMK既定の15分です。 [ZMK Power Profiler](https://zmk.dev/power-profiler) [計算式](https://github.com/zmkfirmware/zmk/blob/main/docs/src/components/power-estimate.js) [Rokiboのスリープ設定](boards/shields/rokibo_rev2/rokibo_rev2_right.conf#L7) [ZMK v0.3の電源管理設定](https://v0-3-branch.zmk.dev/docs/config/power)
 
 センサー、電源回路、RGBステータスLEDなどの影響を見るため、nice!60の試算にバッテリー側の平均電流を両構成で同じだけ足すと、20 µAの追加で電池持ちの差は約4.9倍、100 µAの追加で約2.6倍になります。
 これらは共通の消費電流を仮定した計算例です。
@@ -71,8 +74,7 @@ Rokiboの実際の倍率を求めるには、右側のバッテリー端子で�
 | [rokibo_rev2-matrix.dtsi](boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi)と左右のoverlay | 左右のマトリクス配線と、rightのPMW3610の配線 |
 | [rokibo_rev2_trackball_split.overlay](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.conf) | ドングル構成のrightをperipheralに変更し、トラックボール入力の転送を有効化 |
 | [rokibo_rev2_dongle.overlay](boards/shields/rokibo_rev2/rokibo_rev2_dongle.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_dongle.conf) | キーのないドングルのスキャン設定、2台のperipheralとのBLE接続、ポインティング入力の受信、ZMK Studio |
-| [src/trackball_processor.c](src/trackball_processor.c) | ドングルで受け取った移動量を、レイヤーと修飾キーに応じて処理 |
-| [src/pmw3610_peripheral.c](src/pmw3610_peripheral.c) | PMW3610ドライバをright peripheralでもリンクするための互換処理 |
+| [src/trackball_processor.c](src/trackball_processor.c) | 両centralで `SCROLL_MACRO` 中の移動量を縦横のスクロールに変換 |
 
 ## Centralを切り替えるときの書き込み
 

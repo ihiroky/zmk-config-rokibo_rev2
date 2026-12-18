@@ -36,7 +36,7 @@ BLE接続成立後、ドングルはGATTで分割サービスを探索し、キ�
 ### 右だけ止まった回の起床と再接続
 
 左右ではディープスリープが有効で、無操作タイムアウトはZMK v0.3既定の15分。
-右のキーマトリクスはウェイクアップ元として設定されており、起床後のBLE再接続には数秒かかることがある。 [スリープ設定](../config/rokibo_rev2.conf) [キーマトリクス設定](../boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi#L4-L8) [ZMK v0.3の低電力状態](https://v0-3-branch.zmk.dev/docs/features/low-power-states) [タイムアウトの既定値](https://v0-3-branch.zmk.dev/docs/config/power)
+右のキーマトリクスはウェイクアップ元として設定されており、起床後のBLE再接続には数秒かかることがある。 [スリープ設定](../boards/shields/rokibo_rev2/rokibo_rev2_right.conf) [キーマトリクス設定](../boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi#L4-L8) [ZMK v0.3の低電力状態](https://v0-3-branch.zmk.dev/docs/features/low-power-states) [タイムアウトの既定値](https://v0-3-branch.zmk.dev/docs/config/power)
 
 ドングルは片側に接続したあと、未接続の側があればスキャンを再開する。
 右が先に起きて接続を待っていたなら、左に接続した直後のスキャンで右も見つかった可能性がある。
@@ -81,6 +81,8 @@ BLE接続成立後、ドングルはGATTで分割サービスを探索し、キ�
   peripheral側では、アドバタイズ開始に失敗すると1秒後に再試行し、切断時にも2秒後の再開を予備として予約する。
 
 ## 再接続パッチのローカルビルド
+
+この節の手順は ZMK v0.3 系の調査を再現するためのもの。現在の DYA 対応版には Zephyr 4.1 向けに移植したパッチを適用する。 [現在のローカルビルド](dya-studio-migration.md#ローカルビルド)
 
 比較ブランチの先頭2コミットを、Rokiboの固定版であるZMK `acfd8e5` とZephyr `dacab48` に適用する。
 1件目の `e96a20c` と2件目のcentral側はそのまま適用できる。

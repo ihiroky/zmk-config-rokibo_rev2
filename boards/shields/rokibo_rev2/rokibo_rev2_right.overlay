@@ -1,7 +1,9 @@
 #include "rokibo_rev2-matrix.dtsi"
 
 #define ROKIBO_TRACKBALL_SCROLL
-#define ROKIBO_TRACKBALL_ACTIONS
+#define ROKIBO_TRACKBALL_RUNTIME
+
+#include <zephyr/dt-bindings/input/input-event-codes.h>
 
 &default_transform {
     col-offset = <6>;
@@ -15,6 +17,15 @@
         , <&xiao_d 3 GPIO_ACTIVE_HIGH>
         , <&xiao_d 4 GPIO_ACTIVE_HIGH>
         ;
+};
+
+/ {
+    trackball_motion: trackball_motion {
+        compatible = "rokibo,input-processor-trackball";
+        #input-processor-cells = <0>;
+        scroll-tick = <16>;
+        invert-scroll-x;
+    };
 };
 
 &trackball_listener {
@@ -55,9 +66,12 @@
 
     trackball: trackball@0 {
         status = "okay";
-        compatible = "pixart,pmw3610";
+        compatible = "cormoran,pmw3610";
         reg = <0>;
         spi-max-frequency = <2000000>;
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
         irq-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
     };
 };

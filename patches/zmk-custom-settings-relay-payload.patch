@@ -1,0 +1,46 @@
+diff --git a/src/studio/custom_settings_handler.c b/src/studio/custom_settings_handler.c
+index 4bcc2d5..db859e6 100644
+--- a/src/studio/custom_settings_handler.c
++++ b/src/studio/custom_settings_handler.c
+@@ -128,10 +128,37 @@ ZMK_EVENT_DECLARE(zmk_custom_settings_relay_notification);
+ ZMK_EVENT_IMPL(zmk_custom_settings_relay_request);
+ ZMK_EVENT_IMPL(zmk_custom_settings_relay_notification);
+ 
+-ZMK_RELAY_EVENT_HANDLE(zmk_custom_settings_relay_request, csr, source);
+-ZMK_RELAY_EVENT_HANDLE(zmk_custom_settings_relay_notification, csn, source);
+-ZMK_RELAY_EVENT_CENTRAL_TO_PERIPHERAL(zmk_custom_settings_relay_request, csr, source);
+-ZMK_RELAY_EVENT_PERIPHERAL_TO_CENTRAL(zmk_custom_settings_relay_notification, csn, source);
++/* Relay the encoded protobuf instead of padding every BLE transfer to the
++ * maximum event size. The transport fills in the source at the receiver. */
++#define CUSTOM_SETTINGS_RELAY_SERDES(type)                                                        \
++    static int __maybe_unused type##_serialize(const struct type *ev, uint8_t *data,              \
++                                               size_t capacity) {                                 \
++        if (ev->payload_size > sizeof(ev->payload) || ev->payload_size > capacity) {              \
++            return -EMSGSIZE;                                                                     \
++        }                                                                                         \
++        memcpy(data, ev->payload, ev->payload_size);                                              \
++        return ev->payload_size;                                                                  \
++    }                                                                                             \
++    static int type##_deserialize(struct type *ev, const uint8_t *data, size_t size) {            \
++        if (size == 0 || size > sizeof(ev->payload)) {                                            \
++            return -EMSGSIZE;                                                                     \
++        }                                                                                         \
++        memcpy(ev->payload, data, size);                                                          \
++        ev->payload_size = (uint8_t)size;                                                         \
++        return 0;                                                                                 \
++    }
++
++CUSTOM_SETTINGS_RELAY_SERDES(zmk_custom_settings_relay_request)
++CUSTOM_SETTINGS_RELAY_SERDES(zmk_custom_settings_relay_notification)
++
++ZMK_RELAY_EVENT_HANDLE_DESERIALIZE(zmk_custom_settings_relay_request, csr, source,
++                                   zmk_custom_settings_relay_request_deserialize);
++ZMK_RELAY_EVENT_HANDLE_DESERIALIZE(zmk_custom_settings_relay_notification, csn, source,
++                                   zmk_custom_settings_relay_notification_deserialize);
++ZMK_RELAY_EVENT_CENTRAL_TO_PERIPHERAL_SERIALIZE(zmk_custom_settings_relay_request, csr, source,
++                                                zmk_custom_settings_relay_request_serialize);
++ZMK_RELAY_EVENT_PERIPHERAL_TO_CENTRAL_SERIALIZE(zmk_custom_settings_relay_notification, csn, source,
++                                                zmk_custom_settings_relay_notification_serialize);
+ #endif
+ 
+ #if IS_ENABLED(CONFIG_ZMK_CUSTOM_SETTINGS_SPLIT_RPC_RELAY) &&                                      \

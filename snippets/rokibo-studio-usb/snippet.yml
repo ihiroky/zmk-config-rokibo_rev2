@@ -1,0 +1,4 @@
+name: rokibo-studio-usb
+append:
+  EXTRA_DTC_OVERLAY_FILE: rokibo-studio-usb.overlay
+  EXTRA_CONF_FILE: rokibo-studio-usb.conf
