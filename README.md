@@ -39,6 +39,12 @@ right central構成では、ベースレイヤーでの修飾キー付きのボ�
 
 DYA Studio の拡張機能を導入する方針と実機での確認手順は、[DYA Studio への移行計画](docs/dya-studio-migration.md)にまとめています。
 
+## DYA Studio でランタイムマクロを使う
+
+1. right central 構成なら `rokibo_rev2-right.uf2`、ドングル構成なら `rokibo_rev2-dongle.uf2` を central に書き込み、USB で接続します。 [DYA Studio](https://studio.dya.cormoran.works/)
+2. DYA Studio の「マクロ&コンボ」でマクロを作成し、実行するキー操作を設定して保存します。作成時に割り当てられたスロット番号を確認します。
+3. キーマップ画面で使いたいキーに「Runtime Macro」を割り当て、そのスロット番号を指定してキーマップを保存します。ソースで割り当てる場合は `&rmacro 0` のように記述し、`0` を対象のスロット番号に置き換えます。 [Runtime Macro の使い方](https://github.com/cormoran/zmk-feature-runtime-macro#user-guide)
+
 ## USB接続時に左右の電池残量を表示する
 
 [zmk-split-battery-tray](https://github.com/bogamie/zmk-split-battery-tray)を使うと、GNOMEのトップバーに左右の電池残量を表示できます。
