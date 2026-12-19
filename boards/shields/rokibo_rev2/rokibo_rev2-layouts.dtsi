@@ -10,47 +10,51 @@
         transform = <&default_transform>;
         kscan = <&kscan0>;
 
-        keys  //                     w   h    x    y     rot    rx    ry
-            = <&key_physical_attrs 100 100    0    0       0     0     0>
-            , <&key_physical_attrs 100 100  100    0       0     0     0>
-            , <&key_physical_attrs 100 100  200    0       0     0     0>
-            , <&key_physical_attrs 100 100  300    0       0     0     0>
-            , <&key_physical_attrs 100 100  400    0       0     0     0>
-            , <&key_physical_attrs 100 100  700    0       0     0     0>
-            , <&key_physical_attrs 100 100  800    0       0     0     0>
-            , <&key_physical_attrs 100 100  900    0       0     0     0>
-            , <&key_physical_attrs 100 100 1000    0       0     0     0>
-            , <&key_physical_attrs 100 100 1100    0       0     0     0>
-            , <&key_physical_attrs 100 100    0  100       0     0     0>
-            , <&key_physical_attrs 100 100  100  100       0     0     0>
-            , <&key_physical_attrs 100 100  200  100       0     0     0>
-            , <&key_physical_attrs 100 100  300  100       0     0     0>
-            , <&key_physical_attrs 100 100  400  100       0     0     0>
-            , <&key_physical_attrs 100 100  700  100       0     0     0>
-            , <&key_physical_attrs 100 100  800  100       0     0     0>
-            , <&key_physical_attrs 100 100  900  100       0     0     0>
-            , <&key_physical_attrs 100 100 1000  100       0     0     0>
-            , <&key_physical_attrs 100 100 1100  100       0     0     0>
-            , <&key_physical_attrs 100 100    0  200       0     0     0>
-            , <&key_physical_attrs 100 100  100  200       0     0     0>
-            , <&key_physical_attrs 100 100  200  200       0     0     0>
-            , <&key_physical_attrs 100 100  300  200       0     0     0>
-            , <&key_physical_attrs 100 100  400  200       0     0     0>
-            , <&key_physical_attrs 100 100  700  200       0     0     0>
-            , <&key_physical_attrs 100 100  800  200       0     0     0>
-            , <&key_physical_attrs 100 100  900  200       0     0     0>
-            , <&key_physical_attrs 100 100 1000  200       0     0     0>
-            , <&key_physical_attrs 100 100 1100  200       0     0     0>
-            , <&key_physical_attrs 100 100    0  300       0     0     0>
-            , <&key_physical_attrs 100 100  100  300       0     0     0>
-            , <&key_physical_attrs 100 100  200  300       0     0     0>
-            , <&key_physical_attrs 100 100  300  300       0     0     0>
-            , <&key_physical_attrs 100 100  400  300       0     0     0>
-            , <&key_physical_attrs 100 100  500  300       0     0     0>
-            , <&key_physical_attrs 100 100  700  300       0     0     0>
-            , <&key_physical_attrs 100 100  800  300       0     0     0>
-            , <&key_physical_attrs 100 100 1000  300       0     0     0>
-            , <&key_physical_attrs 100 100 1100  300       0     0     0>
+        // Coordinates and rotations from config/rokibo_rev2.json, rounded to hundredths.
+        keys  //                     w   h    x    y       r    rx    ry
+            = <&key_physical_attrs 100 100    0   84       0     0     0>
+            , <&key_physical_attrs 100 100   97   20       0     0     0>
+            , <&key_physical_attrs 100 100  194    0       0     0     0>
+            , <&key_physical_attrs 100 100  291   20       0     0     0>
+            , <&key_physical_attrs 100 100  388   45       0     0     0>
+            , <&key_physical_attrs 100 100  915   45       0     0     0>
+            , <&key_physical_attrs 100 100 1012   20       0     0     0>
+            , <&key_physical_attrs 100 100 1109    0       0     0     0>
+            , <&key_physical_attrs 100 100 1206   20       0     0     0>
+            , <&key_physical_attrs 100 100 1303   84       0     0     0>
+
+            , <&key_physical_attrs 100 100    0  175       0     0     0>
+            , <&key_physical_attrs 100 100   97  111       0     0     0>
+            , <&key_physical_attrs 100 100  194   91       0     0     0>
+            , <&key_physical_attrs 100 100  291  111       0     0     0>
+            , <&key_physical_attrs 100 100  388  136       0     0     0>
+            , <&key_physical_attrs 100 100  915  136       0     0     0>
+            , <&key_physical_attrs 100 100 1012  111       0     0     0>
+            , <&key_physical_attrs 100 100 1109   90       0     0     0>
+            , <&key_physical_attrs 100 100 1206  111       0     0     0>
+            , <&key_physical_attrs 100 100 1303  175       0     0     0>
+
+            , <&key_physical_attrs 100 100    0  266       0     0     0>
+            , <&key_physical_attrs 100 100   97  202       0     0     0>
+            , <&key_physical_attrs 100 100  194  181       0     0     0>
+            , <&key_physical_attrs 100 100  291  202       0     0     0>
+            , <&key_physical_attrs 100 100  388  227       0     0     0>
+            , <&key_physical_attrs 100 100  915  226       0     0     0>
+            , <&key_physical_attrs 100 100 1012  201       0     0     0>
+            , <&key_physical_attrs 100 100 1109  181       0     0     0>
+            , <&key_physical_attrs 100 100 1206  201       0     0     0>
+            , <&key_physical_attrs 100 100 1303  265       0     0     0>
+
+            , <&key_physical_attrs 100 100    0  356       0     0     0>
+            , <&key_physical_attrs 100 100   97  292       0     0     0>
+            , <&key_physical_attrs 100 100  194  272       0     0     0>
+            , <&key_physical_attrs 100 100  291  334       0     0     0>
+            , <&key_physical_attrs 100 100  388  334       0     0     0>
+            , <&key_physical_attrs 100 100  492  348    1500   542   398>
+            , <&key_physical_attrs 100 100  811  348 (-1500)   861   398>
+            , <&key_physical_attrs 100 100  915  334       0     0     0>
+            , <&key_physical_attrs 100 100 1206  292       0     0     0>
+            , <&key_physical_attrs 100 100 1303  356       0     0     0>
             ;
     };
 };

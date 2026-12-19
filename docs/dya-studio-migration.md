@@ -77,6 +77,17 @@ docker run --rm --user "$(id -u):$(id -g)" \
   python3 scripts/build-firmware.py
 ```
 
+`zmk-module-rokibo-trackball` と `zmk-module-runtime-behaviors` を手元のチェックアウトでビルドするときは、それらを置いた親ディレクトリもマウントして `--local-module` を指定する。指定したモジュールは `config/west.yml` の固定版の代わりに使う。
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" \
+  -e XDG_CACHE_HOME=/tmp/zephyr-cache -v "$PWD:/repo" -v "$PWD/..:/projects:ro" -w /repo \
+  zmkfirmware/zmk-build-arm:4.1@sha256:edb1c953438c6f720ddb79c3762f3972013b7fbbaf4fff3592fc869983e7afc5 \
+  python3 scripts/build-firmware.py \
+    --local-module /projects/zmk-module-rokibo-trackball \
+    --local-module /projects/zmk-module-runtime-behaviors
+```
+
 ### ビルド・実機の確認結果
 
 設定リセット用を含む5ターゲットをローカルでクリーンビルドした。UF2 の書き込み範囲と、左右のスリープ、ドングルの USB HID 2系統、両 central の Studio RPC のビルド設定を確認した。
