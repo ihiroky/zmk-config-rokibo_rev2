@@ -4,6 +4,8 @@ manifest:
       url-base: https://github.com/cormoran
     - name: caksoylar
       url-base: https://github.com/caksoylar
+    - name: ihiroky
+      url-base: https://github.com/ihiroky
   projects:
     - name: zmk
       remote: cormoran
@@ -42,12 +44,21 @@ manifest:
     - name: zmk-feature-runtime-macro
       remote: cormoran
       revision: 38530962eb7061b60efcb98e84585cfb1f0cb6de # main
+    - name: zmk-feature-runtime-combo
+      remote: cormoran
+      revision: d9490e7b5d41c516221d131241009e81740efcee # main
     - name: zmk-module-ble-management
       remote: cormoran
       revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4 # main
     - name: zmk-module-runtime-input-processor
       remote: cormoran
       revision: decf628d7ce5ed95b520c650824c28ea9de649c1 # main
+    - name: zmk-module-rokibo-trackball
+      remote: ihiroky
+      revision: ed642f87ea1bec140e2acb6b9effa3383fb291e8 # main
+    - name: zmk-module-runtime-behaviors
+      remote: ihiroky
+      revision: b55e80fd2ab7e9630731e1e1c6a379b9f73e50a8 # main
     - name: zmk-rgbled-widget
       remote: caksoylar
       revision: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b # main

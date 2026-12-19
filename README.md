@@ -38,6 +38,7 @@ right central構成では、ベースレイヤーでの修飾キー付きのボ�
 復帰後に入力が止まる場合の観測結果と切り分け手順は、[ドングル構成のスリープ復帰調査](docs/dongle-resume-investigation.md)を参照してください。
 
 DYA Studio の拡張機能を導入する方針と実機での確認手順は、[DYA Studio への移行計画](docs/dya-studio-migration.md)にまとめています。
+Rokibo 専用の設定画面 [Rokibo Studio](https://ihiroky.github.io/rokibo-studio/)（[ソース](https://github.com/ihiroky/rokibo-studio)）については、[Rokibo Rev.2 向け Studio の要件と設計](docs/rokibo-studio-design.md)を参照してください。
 
 ## DYA Studio でランタイムマクロを使う
 
@@ -80,7 +81,8 @@ Rokiboの実際の倍率を求めるには、右側のバッテリー端子で�
 | [rokibo_rev2-matrix.dtsi](boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi)と左右のoverlay | 左右のマトリクス配線と、rightのPMW3610の配線 |
 | [rokibo_rev2_trackball_split.overlay](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.conf) | ドングル構成のrightをperipheralに変更し、トラックボール入力の転送を有効化 |
 | [rokibo_rev2_dongle.overlay](boards/shields/rokibo_rev2/rokibo_rev2_dongle.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_dongle.conf) | キーのないドングルのスキャン設定、2台のperipheralとのBLE接続、ポインティング入力の受信、ZMK Studio |
-| [src/trackball_processor.c](src/trackball_processor.c) | 両centralで `SCROLL_MACRO` 中の移動量を縦横のスクロールに変換 |
+| [zmk-module-rokibo-trackball](https://github.com/ihiroky/zmk-module-rokibo-trackball) | 両centralで `SCROLL_MACRO` 中の移動量を縦横のスクロールに変換し、Rokibo Studio から設定を変更 |
+| [zmk-module-runtime-behaviors](https://github.com/ihiroky/zmk-module-runtime-behaviors) | Hold-Tap、Mod-Morph、Tap Dance の判定ルールを Rokibo Studio から変更 |
 
 ## Centralを切り替えるときの書き込み
 
