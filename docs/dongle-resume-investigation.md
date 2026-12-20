@@ -4,10 +4,12 @@
 現時点では、**ドングルの分割BLE入力処理と、ドングルからWindowsへのUSB HID出力**を優先して調べる。
 発生時のドングルログとWindowsのUSB状態を採取できていないため、原因は未特定。
 
+DYA移行後に確認した右側の上3段での起床不良とその修正は、[右側のディープスリープ復帰不良](right-deep-sleep-wake.md)を参照してください。
+
 ## 構成と観測結果
 
 左右はBLEでドングルに入力を送り、ドングルはキーとトラックボールの入力をWindowsにUSB HIDで送る。
-リポジトリはZMK v0.3系の `acfd8e5` とZephyr 3.5系の `dacab48` に固定している。 [入力経路](../README.md#キーとトラックボールの処理) [依存バージョン](../config/west.yml#L9-L17)
+この調査時点ではZMK v0.3系の `acfd8e5` とZephyr 3.5系の `dacab48` に固定していた。 [入力経路](../README.md#キーとトラックボールの処理) [調査時点の依存バージョン](https://github.com/ihiroky/zmk-config-rokibo_rev2/blob/04004d4/config/west.yml#L9-L17)
 
 | 観測 | 確認した挙動 |
 | --- | --- |

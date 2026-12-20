@@ -41,6 +41,7 @@ right central構成では、ベースレイヤーでの修飾キー付きのボ�
 ドングル構成では、レイヤー状態はドングルが管理するため、左右のLEDにレイヤー色は表示されません。
 
 復帰後に入力が止まる場合の観測結果と切り分け手順は、[ドングル構成のスリープ復帰調査](docs/dongle-resume-investigation.md)を参照してください。
+右側の上3段でディープスリープから起床できなかった事象は、[右側のディープスリープ復帰不良](docs/right-deep-sleep-wake.md)にまとめています。
 
 DYA Studio の拡張機能を導入する方針と実機での確認手順は、[DYA Studio への移行計画](docs/dya-studio-migration.md)にまとめています。
 Rokibo 専用の設定画面 [Rokibo Studio](https://ihiroky.github.io/rokibo-studio/)（[ソース](https://github.com/ihiroky/rokibo-studio)）については、[Rokibo Rev.2 向け Studio の要件と設計](docs/rokibo-studio-design.md)を参照してください。
