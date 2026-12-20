@@ -255,7 +255,7 @@
 &kp F1        &kp F2   &kp F3   &kp F4   &kp F5           &kp PRINTSCREEN  &kp C_BRIGHTNESS_DEC  &kp C_BRIGHTNESS_INC  &kp F20          &kp C_VOLUME_UP
 &kp F6        &kp F7   &kp F8   &kp F9   &kp F10          &kp LEFT_ARROW   &kp DOWN_ARROW        &kp UP_ARROW          &kp RIGHT_ARROW  &kp C_MUTE
 &kp F11       &kp F12  &kp F13  &kp F14  &kp F15          &kp HOME         &kp PAGE_DOWN         &kp PAGE_UP           &kp END          &kp C_VOLUME_DOWN
-&kp LEFT_GUI  &trans   &trans   &trans   &trans   &trans  &trans           &kp RIGHT_ALT                               &trans           &trans
+&kp LEFT_GUI  &trans   &trans   &trans   &trans   &trans  &trans           &trans                                      &trans           &trans
             >;
         };
 
