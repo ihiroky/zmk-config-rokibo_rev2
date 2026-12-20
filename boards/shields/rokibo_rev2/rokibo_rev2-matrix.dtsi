@@ -19,3 +19,10 @@
 &uicr {
     nfct-pins-as-gpios;
 };
+
+// The board's default xiao_spi (spi2) uses D8-D10, which are row pins here.
+// Suspending it before deep sleep reconfigures those pins and clears their
+// wake-up sense, so only the D7 row could wake the half.
+&xiao_spi {
+    status = "disabled";
+};
