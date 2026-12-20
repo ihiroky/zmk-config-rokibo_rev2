@@ -142,7 +142,6 @@ XIAO本体の端子位置は[Seeed Studioのピン配置図](https://www.seeedst
 [PCB実装済み版の「2. ファームウェアを書き込む」](build-guide-pre-soldered.md#flash)へ進みます。
 ケースの組み立て、バッテリーの接続、左右のキーとトラックボールの動作確認まで続けて行います。
 
-## 参考にしたビルドガイド
+---
 
-- [Kz「roBaishのビルドガイド」](https://note.com/kazu_dob/n/ne8ca2682fd39)
-- [kumamuk-git「Build Guide for roBa」v3](https://github.com/kumamuk-git/roBa/blob/main/doc/v3/buildguide_v3.md)
+<sub>参考: [Kz「roBaishのビルドガイド」](https://note.com/kazu_dob/n/ne8ca2682fd39)、[kumamuk-git「Build Guide for roBa」v3](https://github.com/kumamuk-git/roBa/blob/main/doc/v3/buildguide_v3.md)</sub>

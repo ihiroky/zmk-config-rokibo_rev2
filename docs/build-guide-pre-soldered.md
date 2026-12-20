@@ -132,7 +132,6 @@ Studioの使い方と機能は[ファームウェアのREADME](../README.md)を�
 PCに古い登録が残っている場合は削除し、必要に応じてペアリングし直します。
 [ZMKの分割接続トラブルシューティング](https://zmk.dev/docs/troubleshooting/connection-issues#split-keyboard-parts-unable-to-pair)を参照してください。
 
-## 参考にしたビルドガイド
+---
 
-- [Kz「roBaishのビルドガイド」](https://note.com/kazu_dob/n/ne8ca2682fd39)
-- [kumamuk-git「Build Guide for roBa」v3](https://github.com/kumamuk-git/roBa/blob/main/doc/v3/buildguide_v3.md)
+<sub>参考: [Kz「roBaishのビルドガイド」](https://note.com/kazu_dob/n/ne8ca2682fd39)、[kumamuk-git「Build Guide for roBa」v3](https://github.com/kumamuk-git/roBa/blob/main/doc/v3/buildguide_v3.md)</sub>
