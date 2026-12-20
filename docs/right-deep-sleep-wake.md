@@ -58,11 +58,22 @@ Claude Codeセッション `0703cf8d-7b6e-421f-a9d9-e8b0ee77b31b` では、DYA S
 | 3段目 | D8（P1.13） | SCK | 不可 |
 | 4段目 | D7（P1.12） | なし | 可 |
 
+### XIAOの既定設定
+
+`xiao_spi` はXIAO BLEのコネクタ定義が `spi2` に付けたノードラベルで、`&xiao_spi` と `&spi2` は同じノードを参照する。
+このビルドで使うZephyrのXIAO BLEボード定義では、`spi2` は既定で `status = "okay"` になっている。
+通常時の `spi2_default` とサスペンド時の `spi2_sleep` はどちらもD8〜D10を使い、ROKIBO Rev2の上3段の行入力と重なる。 [XIAOのコネクタ定義](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/boards/seeed/xiao_ble/seeed_xiao_connector.dtsi#L22-L30) [XIAO BLEのボード定義](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/boards/seeed/xiao_ble/xiao_ble_common.dtsi#L106-L112) [SPI2のピン設定](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/boards/seeed/xiao_ble/xiao_ble-pinctrl.dtsi#L84-L98) [行ピンの設定](../boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi#L4-L15)
+
+右側ではPMW3610を `spi0` で使うために `CONFIG_SPI=y` を指定しており、ボード定義で有効な `spi2` のデバイスも生成されていた。
+左側では `CONFIG_SPI` が無効で、同じ行ピンを使っていても `spi2` のデバイスは生成されなかった。 [右側のSPI設定](../boards/shields/rokibo_rev2/rokibo_rev2_right.conf#L6) [PMW3610用SPIの定義](../boards/shields/rokibo_rev2/rokibo_rev2_right.overlay#L59-L76)
+
+### System OFF直前のGPIO設定
+
 キー待ちのとき、キースキャンは全列をHighにし、キーを押した行のHighをGPIOの `SENSE` で検出できるようにする。
-ZMKは起床元のキースキャンをサスペンド対象から外すが、右側では `CONFIG_SPI=y` によってボード標準の `spi2` のデバイスも生成されていた。
-`spi2` のサスペンドは、実際にSPI転送を行ったかにかかわらず `spi2_sleep` を適用する。
-ZephyrのNordic pinctrlはD8〜D10を入力バッファ切断、`NOSENSE` に上書きするため、その3本からSystem OFF中の起床信号が出なくなる。
-左のビルドではSPIドライバが無効だったため、同じ行ピンを使っていてもこの上書きが起きなかった。 [行ピンの設定](../boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi#L4-L15) [XIAOのピン対応](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/boards/seeed/xiao_ble/seeed_xiao_connector.dtsi#L22-L30) [SPI2のピン設定](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/boards/seeed/xiao_ble/xiao_ble-pinctrl.dtsi#L84-L98) [SPIのサスペンド](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/drivers/spi/spi_nrfx_spi.c#L361-L372) [Nordic pinctrlのGPIO設定](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/drivers/pinctrl/pinctrl_nrf.c#L432-L439)
+ZMKは起床元のキースキャンをサスペンド対象から外す。
+一方、`spi2` のサスペンド処理は、実際にSPI転送を行ったかにかかわらず `spi2_sleep` を適用する。
+この状態の `low-power-enable` により、ZephyrのNordic pinctrlはD8〜D10の入力バッファを切断し、同時に `SENSE` を `NOSENSE` に上書きする。
+その3本はSystem OFF中に押下を検出できなくなり、`spi2_sleep` の対象外であるD7の最下段だけが起床に使えた。 [ZMKのサスペンド処理](https://github.com/cormoran/zmk/blob/e5c9b6915b56801193e359dd9bad4a167ce0d1b8/app/src/pm.c#L38-L53) [SPIのサスペンド](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/drivers/spi/spi_nrfx_spi.c#L361-L372) [Nordic pinctrlのGPIO設定](https://github.com/cormoran/zephyr/blob/63363d92c475ad203b35e9047cef7ecd8706a6fc/drivers/pinctrl/pinctrl_nrf.c#L432-L439)
 
 ## 修正と実機での確認範囲
 
@@ -74,6 +85,8 @@ ZephyrのNordic pinctrlはD8〜D10を入力バッファ切断、`NOSENSE` に上
     status = "disabled";
 };
 ```
+
+`status = "disabled"` を指定すると、`CONFIG_SPI=y` のビルドでも `spi2` のデバイスが生成されなくなり、サスペンド時に `spi2_sleep` が行ピンを上書きしなくなる。
 
 右 peripheral の30秒確認版では、PMW3610用の `spi0` と `spi0_sleep`、センサーのRPC中継、Custom Settingsを通常どおり有効に戻した状態で修正を適用した。
 この版を右側に書き込んでスリープ後の復帰を試し、利用者から復帰が直ったとの報告があった。
