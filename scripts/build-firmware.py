@@ -3,7 +3,7 @@
 Usage: python3 scripts/build-firmware.py [--local-module PATH ...]
 
 --local-module builds with a local checkout of a module in config/west.yml
-(for example ../zmk-module-rokibo-trackball) instead of the pinned revision.
+(for example ../zmk-module-runtime-input-processor) instead of the pinned revision.
 The checkout must be visible inside the build container.
 """
 

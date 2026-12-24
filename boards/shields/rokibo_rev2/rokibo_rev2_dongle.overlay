@@ -1,6 +1,5 @@
 #include "rokibo_rev2.dtsi"
 
-#define ROKIBO_TRACKBALL_SCROLL
 #define ROKIBO_TRACKBALL_RUNTIME
 
 / {

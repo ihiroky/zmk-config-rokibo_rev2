@@ -32,7 +32,7 @@ DYA Studio のキーマップと接続画面を取り込み、トラックボー
 既存の「最上位の有効レイヤーを基準に判定する」動作を維持し、選択が空なら通常のカーソル移動にする。
 選択されたレイヤーで `trackball_motion` が X/Y 移動をホイール入力へ変換し、その出力を `scroll` プロセッサーが調整する。
 既存のスクロール閾値と軸方向は、この変換処理で維持する。
-[キーマップの既定値](../config/rokibo_rev2.keymap) · [トラックボールモジュール](https://github.com/ihiroky/zmk-module-rokibo-trackball)
+[キーマップの既定値](../config/rokibo_rev2.keymap) · [トラックボールモジュール](https://github.com/ihiroky/zmk-module-runtime-input-processor)
 
 ## キー動作
 
@@ -85,6 +85,8 @@ GitHub Pages のプロジェクトサイトとして、`https://ihiroky.github.i
 接続時に、実機の現在値と利用可能な機能を取得する。
 保存操作では変更分を書き込み、保存後に値を読み戻して結果を表示する。
 ドングルだけが接続されて右側 peripheral が応答しない場合は、CPI の結果を個別に表示する。
+
+右側のファームウェアは通常の移動量読み取り、CPI 書き込み、センサーの初期化と診断読み取りを PMW3610 専用ワークキューで処理する。キーのスキャンはシステムワークキューで処理する。報告間隔と休止設定は CPI と同じく Custom Settings で変更でき、ビルド時の値を既定値にする。軸反転、スクロール閾値と方向はビルド時の値を使う。センサー診断とレジスタ読み取りは引き続き利用できる。画像キャプチャ・ストリーミングと生レジスタ書き込みの要求にはエラーを返す。
 機能の対応状況は接続先のファームウェアに合わせて画面に反映する。
 
 ## ファームウェアの対応範囲
@@ -104,10 +106,10 @@ Rokibo 固有のファームウェア機能は、DYA Studio の Level 3 の構�
 
 | モジュール | サブシステム | 内容 |
 | --- | --- | --- |
-| [zmk-module-rokibo-trackball](https://github.com/ihiroky/zmk-module-rokibo-trackball) | `rokibo__trackball` | トラックボールの移動をスクロールに変換する入力プロセッサーと、スクロールするレイヤー、スクロールの閾値、横スクロールの向きの設定。 |
+| [zmk-module-runtime-input-processor](https://github.com/ihiroky/zmk-module-runtime-input-processor) | `rokibo__trackball` と `cormoran_rip` | スクロールへの変換、スクロール対象レイヤー、カーソル感度とスクロール倍率。閾値と横方向は Devicetree で指定する。 |
 | [zmk-module-runtime-behaviors](https://github.com/ihiroky/zmk-module-runtime-behaviors) | `ihiroky__runtime_behaviors` | 判定ルールを実行時に変更できる Hold-Tap、Mod-Morph、Tap Dance の Behavior と、その設定。 |
 
-スクロールするレイヤーの保存キーは、以前のファームウェアと同じ `rokibo__trackball` の `scroll_layers` を使い、更新後も保存済みの値を引き継ぐ。
+スクロール対象レイヤーはスクロール倍率と一緒に `cormoran_rip/scroll` に保存する。以前の倍率は読み込める。旧ファームウェアで設定した対象レイヤーは Devicetree の既定値から設定し直す。
 変更は RAM 上で行い、保存要求でまとめてフラッシュに書き込む。
 書き込み系の要求は Studio のロックが解除されているときだけ受け付ける。
 ファームウェアが保存値を読み出して既存の変換処理に反映し、設定の初期値は Devicetree から取る。

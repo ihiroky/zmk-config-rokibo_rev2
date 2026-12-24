@@ -36,8 +36,8 @@ manifest:
           - edtt
           - trusted-firmware-m
     - name: zmk-driver-pmw3610-with-custom-studio-rpc
-      remote: cormoran
-      revision: 5c34ea0eec246a1c986111417cd779b53144629a # main
+      remote: ihiroky
+      revision: db2d1a1e7442efef344148931651648fb4da0d7e # main
     - name: zmk-feature-custom-settings
       remote: cormoran
       revision: c6a7fef3a3be3d3ace5de9a4b0628c6418cd1f3f # main
@@ -51,11 +51,8 @@ manifest:
       remote: cormoran
       revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4 # main
     - name: zmk-module-runtime-input-processor
-      remote: cormoran
-      revision: decf628d7ce5ed95b520c650824c28ea9de649c1 # main
-    - name: zmk-module-rokibo-trackball
       remote: ihiroky
-      revision: ed642f87ea1bec140e2acb6b9effa3383fb291e8 # main
+      revision: f6daa859a1f5b42cbc2d8cad2c49c4e8939c6719 # main
     - name: zmk-module-runtime-behaviors
       remote: ihiroky
       revision: b55e80fd2ab7e9630731e1e1c6a379b9f73e50a8 # main
