@@ -16,17 +16,16 @@
     tapping-term-ms = <200>;
     quick-tap-ms = <200>;
 };
-#ifdef ROKIBO_TRACKBALL_SCROLL
-&trackball_motion {
-    scroll-layers = <6>; // SCROLL_MACRO
-};
-#endif
-
 #ifdef ROKIBO_TRACKBALL_RUNTIME
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <input/processors/runtime-input-processor.dtsi>
 
+&trackball_motion {
+    settings-processor = <&scroll_runtime_input_processor>;
+};
+
 &scroll_runtime_input_processor {
+    scroll-layers = <6>; // SCROLL_MACRO
     // The trackball processor already converts sensor counts to wheel ticks.
     scale-divisor = <1>;
 };

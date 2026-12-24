@@ -87,7 +87,7 @@ Rokiboの実際の倍率を求めるには、右側のバッテリー端子で�
 | [rokibo_rev2-matrix.dtsi](boards/shields/rokibo_rev2/rokibo_rev2-matrix.dtsi)と左右のoverlay | 左右のマトリクス配線と、rightのPMW3610の配線 |
 | [rokibo_rev2_trackball_split.overlay](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_trackball_split.conf) | ドングル構成のrightをperipheralに変更し、トラックボール入力の転送を有効化 |
 | [rokibo_rev2_dongle.overlay](boards/shields/rokibo_rev2/rokibo_rev2_dongle.overlay)と[対応するconf](boards/shields/rokibo_rev2/rokibo_rev2_dongle.conf) | キーのないドングルのスキャン設定、2台のperipheralとのBLE接続、ポインティング入力の受信、ZMK Studio |
-| [zmk-module-rokibo-trackball](https://github.com/ihiroky/zmk-module-rokibo-trackball) | 両centralで `SCROLL_MACRO` 中の移動量を縦横のスクロールに変換し、Rokibo Studio から設定を変更 |
+| [zmk-module-runtime-input-processor](https://github.com/ihiroky/zmk-module-runtime-input-processor) | 両centralで `SCROLL_MACRO` 中の移動量を縦横のスクロールに変換し、Rokibo Studio から設定を変更 |
 | [zmk-module-runtime-behaviors](https://github.com/ihiroky/zmk-module-runtime-behaviors) | Hold-Tap、Mod-Morph、Tap Dance の判定ルールを Rokibo Studio から変更 |
 
 ## Centralを切り替えるときの書き込み

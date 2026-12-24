@@ -23,8 +23,8 @@ ZMK Studio messages
 
 zmk-driver-pmw3610-with-custom-studio-rpc
   License : MIT
-  Source  : https://github.com/cormoran/zmk-driver-pmw3610-with-custom-studio-rpc
-  Commit  : 5c34ea0eec246a1c986111417cd779b53144629a
+  Source  : https://github.com/ihiroky/zmk-driver-pmw3610-with-custom-studio-rpc
+  Commit  : db2d1a1e7442efef344148931651648fb4da0d7e
 
 zmk-feature-custom-settings
   License : MIT
@@ -48,8 +48,8 @@ zmk-module-ble-management
 
 zmk-module-runtime-input-processor
   License : MIT
-  Source  : https://github.com/cormoran/zmk-module-runtime-input-processor
-  Commit  : decf628d7ce5ed95b520c650824c28ea9de649c1
+  Source  : https://github.com/ihiroky/zmk-module-runtime-input-processor
+  Commit  : f6daa859a1f5b42cbc2d8cad2c49c4e8939c6719
 
 zmk-rgbled-widget
   License : MIT
@@ -303,6 +303,7 @@ zmk-module-runtime-input-processor  (MIT)
 MIT License
 
 Copyright (c) 2026 cormoran
+Copyright (c) 2026 ihiroky (trackball scroll conversion and RPC)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

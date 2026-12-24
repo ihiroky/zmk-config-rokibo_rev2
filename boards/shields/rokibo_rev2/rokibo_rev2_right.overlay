@@ -1,6 +1,5 @@
 #include "rokibo_rev2-matrix.dtsi"
 
-#define ROKIBO_TRACKBALL_SCROLL
 #define ROKIBO_TRACKBALL_RUNTIME
 
 #include <zephyr/dt-bindings/input/input-event-codes.h>
