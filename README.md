@@ -15,12 +15,15 @@ rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにす
 | --- | --- | --- |
 | right | `rokibo_rev2-right.uf2` | `rokibo_rev2-right-peripheral.uf2` |
 | left | `rokibo_rev2-left.uf2` | `rokibo_rev2-left.uf2` |
-| ドングル | — | `rokibo_rev2-dongle.uf2` |
+| XIAO nRF52840 ドングル | — | `rokibo_rev2-dongle.uf2` |
+| XIAO nRF52840 Plus + 0.96インチIPS | — | `rokibo_rev2-dongle-plus-ips.uf2` |
 
-GitHub Actionsは、[build.yaml](build.yaml)の5ターゲットをまとめてビルドします。
-表の4ファイルに加え、設定消去用の`rokibo_rev2-reset.uf2`が生成されます。
+GitHub Actionsは、[build.yaml](build.yaml)の6ターゲットをまとめてビルドします。
+表の5ファイルに加え、設定消去用の`rokibo_rev2-reset.uf2`が生成されます。
 すべてのターゲットは、Zephyr 4.1 の ZMK 用 XIAO BLE バリアント `xiao_ble//zmk` を使います。
 ローカルでも GitHub Actions と同じコンテナでビルドできます。 [ローカルビルド手順](docs/dya-studio-migration.md#ローカルビルド)
+
+Plus への移行手順と画面表示の読み方は、[0.96インチIPS付きドングル](docs/dongle-xiao-ips-display.md)を参照してください。
 
 ## キーとトラックボールの処理
 
@@ -48,14 +51,14 @@ Rokibo 専用の設定画面 [Rokibo Studio](https://ihiroky.github.io/rokibo-st
 
 ## DYA Studio でランタイムマクロを使う
 
-1. right central 構成なら `rokibo_rev2-right.uf2`、ドングル構成なら `rokibo_rev2-dongle.uf2` を central に書き込み、USB で接続します。 [DYA Studio](https://studio.dya.cormoran.works/)
+1. [構成表](#構成と書き込むuf2)で使う central の UF2 を確認し、書き込んでから USB で接続します。 [DYA Studio](https://studio.dya.cormoran.works/)
 2. DYA Studio の「マクロ&コンボ」でマクロを作成し、実行するキー操作を設定して保存します。作成時に割り当てられたスロット番号を確認します。
 3. キーマップ画面で使いたいキーに「Runtime Macro」を割り当て、そのスロット番号を指定してキーマップを保存します。ソースで割り当てる場合は `&rmacro 0` のように記述し、`0` を対象のスロット番号に置き換えます。 [Runtime Macro の使い方](https://github.com/cormoran/zmk-feature-runtime-macro#user-guide)
 
 ## USB接続時に左右の電池残量を表示する
 
 [zmk-split-battery-tray](https://github.com/bogamie/zmk-split-battery-tray)を使うと、GNOMEのトップバーに左右の電池残量を表示できます。
-拡張とudevルールをインストールし、ドングルに新しい`rokibo_rev2-dongle.uf2`を書き込んでUSBで接続します。
+拡張とudevルールをインストールし、[構成表](#構成と書き込むuf2)にあるドングル用UF2を書き込んでUSBで接続します。
 左右の表示が逆の場合は、拡張の設定で `Swap left and right` を有効にします。
 
 ## ドングル構成での右側の電池持ち

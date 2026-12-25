@@ -1,16 +1,152 @@
-# ドングル用の0.96インチIPSディスプレイ（検討メモ）
+# 0.96インチIPS付きドングル
 
-Seeed XIAO 0.96'' IPS Display (nRF52840) には XIAO nRF52840 Plus が付属します。既存の `seeeduino_xiao_ble` 向けドングルUF2を使い、まずUSB入力と左右のBLE接続を確認する想定です。Plusでの起動と液晶表示は実機未確認です。 [ドングルのビルド設定](../build.yaml#L32) [Plusのボード資料](https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/boards/seeed/xiao_nrf52840_plus/doc/index.html)
+Seeed XIAO 0.96'' IPS Display (nRF52840) と付属の XIAO nRF52840 Plus を、Rokibo Rev.2 のドングルとして使えます。
+Plus には `rokibo_rev2-dongle-plus-ips.uf2` を書き込みます。
+左右には通常のドングル構成と共通の `rokibo_rev2-left.uf2` と `rokibo_rev2-right-peripheral.uf2` を使います。 [Seeed の製品資料](https://wiki.seeedstudio.com/getting_started_0.96_inch_display_nrf52840/) [ビルド設定](../build.yaml)
 
-液晶はSPI接続のST7789（80×160、BGR）です。現在のZMK v0.3とZephyr 3.5系で対応する場合、ドングルのoverlayで `&xiao_spi` を有効にし、`sitronix,st7789v` のノードを `zephyr,display` に指定します。バックライト制御とパネルの初期化設定（表示オフセット、向き、色順）を追加し、ドングルのconfで `CONFIG_ZMK_DISPLAY=y` を設定します。 [overlay](../boards/shields/rokibo_rev2/rokibo_rev2_dongle.overlay) [conf](../boards/shields/rokibo_rev2/rokibo_rev2_dongle.conf) [固定しているZephyrのドライバー定義](https://github.com/zmkfirmware/zephyr/blob/dacab4875df72109b96cc8977547a0dc04875bcd/dts/bindings/display/sitronix%2Cst7789v.yaml)
+## Plus への移行
 
-| 液晶信号 | XIAOピン | nRF52840 GPIO | overlayでの指定 |
-| --- | --- | --- | --- |
-| SCK | D8 | P1.13 | `&xiao_spi` の既存pinctrl |
-| MOSI | D10 | P1.15 | `&xiao_spi` の既存pinctrl |
-| CS | D2 | P0.28 | `&xiao_d` の2 |
-| DC | D3 | P0.29 | `&xiao_d` の3 |
-| RESET | D17 | P1.03 | `&gpio1` の3 |
-| バックライト | D18 | P1.05 | `&gpio1` の5 |
+1. 旧ドングルで Studio を使って設定を変更している場合は、必要な内容を控えます。
+   設定と BLE のペアリング情報はドングル本体に保存されています。
+2. Plus のリセットボタンを素早く2回押し、`XIAO-BOOT` に `rokibo_rev2-dongle-plus-ips.uf2` をコピーします。
+3. 旧ドングルの電源を切り、左右と Plus をペアリングします。
+   左右が旧ドングルとペアリング済みの場合は、[README の設定リセット手順](../README.md#centralを切り替えるときの書き込み)に従って左右のボンドを消去し、左右の通常ファームウェアを書き戻します。
+   左を先に起動して接続を待ち、その後に右を起動すると、初回のペアリング順を左、右に揃えられます。 [Seeed の UF2 書き込み手順](https://wiki.seeedstudio.com/getting_started_0.96_inch_display_nrf52840/#what-if-the-upload-fails-or-the-board-is-not-detected)
 
-v0.3で使う `&xiao_d` の定義はD0〜D10までなので、D17とD18はGPIOを直接参照します。SeeedのArduino例にある `RST=38` と回路図の `P1.03` には食い違いがあり、表にはLCD基板とPlus本体の回路図を照合した値を記載しています。 [Seeedのピン表とArduino例](https://wiki.seeedstudio.com/ja/getting_started_0.96_inch_display_nrf52840/) [LCD基板の回路図](https://files.seeedstudio.com/wiki/Display_Gadgets/resources/schematic/XIAO%200.96%27%27%20IPS%20Display%20%28nRF52840%29%20Schematic.pdf#page=4) [Plus本体の回路図（ZIP）](https://files.seeedstudio.com/wiki/XIAO-BLE/Seeed_Studio_XIAO_nRF52840_Plus_SCH_PCB_v1.1.zip) [ZephyrのXIAOコネクタ定義](https://github.com/zmkfirmware/zephyr/blob/dacab4875df72109b96cc8977547a0dc04875bcd/boards/arm/seeeduino_xiao_ble/seeed_xiao_connector.dtsi)
+## 画面の読み方
+
+横向き160×80ピクセルの画面に、入力の行き先と左右の状態を表で表示します。
+起動時は Rokibo のマークとロゴ文字を、横向きで画面いっぱいに約3秒表示します。
+通常画面のヘッダーには、絵柄とロゴ文字、入力の送信先、キー表示の配列（JIS／US）を並べます。
+ロゴは Rokibo リポジトリの `rokibo-logo-transparent.svg` を液晶向けに変換したものです。
+
+| 表示 | 意味 |
+| --- | --- |
+| ヘッダー右側 | `USB` は入力の送信先が USB。`BT 2` は入力の送信先が BLE プロファイル2。`BT 2 OPEN` は未登録、`BT 2 OFF` は登録済みホストに未接続。 |
+| `L` / `R` | 左側と右側の行。右側をまだ判別できていない間は、BLE のスロット番号 `1` / `2` を表示。 |
+| `BAT` | 電池残量の棒グラフと値。50%以上は緑、20%以上は黄、20%未満は赤。`--` は未接続か、残量をまだ取得できない状態。ZMK の残量キャッシュは初期値と切断時に0を使うため、0%も `--` と表示します。 |
+| `RSSI` | ドングルが受信した電波の強さ（dBm）と4段階の棒グラフ。0に近いほど強い。-60以上は4本、-70以上は3本で緑、-80以上は2本で黄、それより弱いと1本で赤。約1秒ごとに測り、直近の値をならして表示します。 |
+| `DROP` | ドングル起動後の切断回数。 |
+| 下段の左 | 現在アクティブな最上位レイヤーの番号と名前。既定の Base は0。 |
+| 下段の中央と右 | 中央は現在有効な修飾キー。右は最後に押した通常キーの文字や名前（`a`、`Enter`、`F10` など）。 |
+
+左右の判別には、トラックボールの設定の問い合わせを使います。
+応答したほうを右側とし、結果はドングルに保存します。
+判別には、更新版の `rokibo_rev2-right-peripheral.uf2` が右側に必要です。
+切断回数には、接続した後の電源オフやスリープによる切断も含まれます。
+再接続後も回数は残り、100回以上は `99+` と表示します。
+ドングルを再起動すると0に戻ります。
+
+キー表示は、短いタップでも読めるよう、通常キーを離してから約0.7秒残します。
+修飾キーが3種類以上ある場合は、`C`（Ctrl）、`S`（Shift）、`A`（Alt）、`G`（GUI）の略号を使います。
+文字表示は、ボタンで選んだ JIS／US 配列と Shift の状態に従います。
+選択中の配列はヘッダーの右端に出ます。
+この選択は画面上の文字表示に使い、送信するキーコードとホスト側の配列設定はそのままです。
+Caps Lock や IME でホスト側が変換した結果は表示に反映されません。
+
+## ボタンとトラックボール設定
+
+**KEY1 の短押し**で通常画面、`TRACKBALL`、センサー画面の順に切り替えます。
+**KEY1 を約0.7秒以上押して離す**と、文字表示を JIS／US で切り替えて通常画面に戻ります。
+初期値は JIS で、選択はドングルを再起動しても保持されます。
+**KEY2 の短押し**でバックライトを点灯または消灯します。
+**KEY2 を約0.7秒以上押して離す**と、バックライトが 100% → 75% → 50% → 25% → 100% の順に切り替わります。
+切り替え時は `BL 75%` のように設定値を表示します。
+パーセントは PWM のオン時間の割合で、100% は連続点灯です。
+消灯中に KEY1 または KEY2 を短押しすると、同じ画面で選択済みの明るさに戻ります。
+消灯中に KEY2 を長押しすると、次の明るさで点灯します。
+明るさの初期値は 100% で、選択は再起動後も保持されます。
+両ボタンはドングル内の画面操作に使います。 [Seeed のボタン配置](https://wiki.seeedstudio.com/getting_started_0.96_inch_display_nrf52840/#pin-map)
+
+### 自動消灯
+
+最後の操作から15秒たつと、画面焼けを防ぐために液晶の表示とバックライトを切ります。
+キー入力、トラックボール、KEY1／KEY2 のどれかを操作すると、同じ画面で点灯します。
+KEY2 の短押しか下記のキーで自分から消した場合は、文字を入力しても消えたままです。
+点灯するには、KEY1／KEY2 か、消灯以外の `&ips` キーを押します。
+
+### キーボードからの操作
+
+`&ips` ビヘイビアをキーに割り当てると、キーボードから画面を操作できます。
+既定では `Settings` レイヤーの右側に割り当てています。 [キーマップ](../config/rokibo_rev2.keymap)
+Studio では `Dongle Display` という名前で、ほかのキーにも割り当てられます。
+
+| 割り当て | 動作 | 既定のキー（`Settings` レイヤー） |
+| --- | --- | --- |
+| `&ips IPS_LOGO` | ロゴを全画面に表示。KEY1 の短押しか、ほかの画面のキーで戻る | Y |
+| `&ips IPS_STATUS` | 通常画面を表示 | U |
+| `&ips IPS_BALL` | `TRACKBALL` 画面を表示 | I |
+| `&ips IPS_SENSOR` | センサー画面を表示 | O |
+| `&ips IPS_BRI` | 明るさを切り替え | P |
+| `&ips IPS_TOG` | 点灯と消灯の切り替え | J |
+| `&ips IPS_ON` / `&ips IPS_OFF` | 点灯／消灯 | なし |
+| `&ips IPS_NEXT` / `&ips IPS_PREV` | 次／前の画面を表示。消灯中は点灯だけする | なし |
+
+画面のないドングルや right central 構成では、`&ips` キーを押しても何も起きません。
+
+### トラックボール設定の表示
+
+| 表示 | Rokibo Studio で対応する項目 |
+| --- | --- |
+| `CPI` | 右側の PMW3610 に適用された CPI |
+| `Move` | カーソル感度の倍率 |
+| `Scroll` | スクロール量の倍率 |
+| `Min` | トラックボールの最短レポート間隔（ms） |
+| `Scroll layers` | スクロールに切り替わるレイヤーの番号 |
+
+値の変更と保存は Rokibo Studio で行います。
+ドングルにある設定値は画面を開いている間に追従します。
+CPI と最短レポート間隔は、点灯中に `TRACKBALL` 画面を表示している間だけ右側へ約2秒ごとに問い合わせます。
+右側にも更新版の `rokibo_rev2-right-peripheral.uf2` を書き込むとこの2項目が表示されます。
+右側が未接続か、値を取得できない場合は `--` と表示します。
+すでにペアリング済みの機器を更新するときは、通常の UF2 を上書きできます。
+
+## センサー画面
+
+出荷時ダッシュボードの `MOTION` と `MIC` を参考に、XIAO のディスプレイ基板にある IMU とマイクの値を1枚に表示します。 [Seeed の出荷時ダッシュボード](https://github.com/Seeed-Projects/Display-Gadgets/blob/main/code/example/096_nRF52840/0715_DashBoard_096_nRF52840/0715_DashBoard_096_nRF52840.ino)
+
+| 表示 | 値 |
+| --- | --- |
+| `ACC g` | X、Y、Z の加速度。静止中も重力が含まれる。 |
+| `GYR d/s` | X、Y、Z の角速度（度毎秒）。 |
+| `MIC` | 音の振幅の RMS に応じて伸びる段階式のバー。 |
+| `Peak` | 直近の読み取りで得た PCM サンプルの、平均値からの振れ幅の最大値。 |
+
+センサー画面が点灯している間だけ計測し、マイクの PCM サンプルは画面用の値に集約した後で破棄します。
+値を取得できない場合は `--` と表示します。
+IMU の I2C 配線は D4／D5、マイクの PDM 配線は D0／D1 です。 [Seeed の配線資料](https://wiki.seeedstudio.com/getting_started_0.96_inch_display_nrf52840/#pin-map)
+
+## 液晶の接続
+
+現在の Zephyr 4.1 の固定リビジョンには Plus 専用のボード定義がないため、ZMK の `xiao_ble//zmk` に IPS 用シールドを組み合わせています。
+Zephyr の Seeed 0.96 インチ用シールドに合わせ、4線 SPI の ST7735R ドライバーを使います。
+MADCTL の MY と MV で横向きにし、表示オフセットは x=0、y=24 です。
+基板の色順は MADCTL で指定し、LVGL の RGB565 データは上位バイトから送ります。 [IPS シールドの設定](../boards/shields/rokibo_rev2_xiao_ips/rokibo_rev2_xiao_ips.overlay) [Zephyr の Seeed XIAO Display Gadgets](https://docs.zephyrproject.org/latest/boards/shields/seeed_xiao_display_gadgets/doc/index.html)
+
+| 液晶信号 | XIAO ピン | nRF52840 GPIO |
+| --- | --- | --- |
+| SCK | D8 | P1.13 |
+| MOSI | D10 | P1.15 |
+| CS | D2 | P0.28 |
+| DC | D3 | P0.29 |
+| RESET | D17（基板パッド21） | P1.03 |
+| バックライト | D18（基板パッド22） | P1.05 |
+
+Seeed の Arduino 例は RESET を `38` と指定しています。
+この構成では LCD 基板のパッド21と Plus 基板のパッド21を照合し、P1.03 を指定しています。 [LCD 基板の回路図](https://files.seeedstudio.com/wiki/Display_Gadgets/resources/schematic/XIAO%200.96%27%27%20IPS%20Display%20%28nRF52840%29%20Schematic.pdf#page=4) [Plus 基板の回路図（ZIP）](https://files.seeedstudio.com/wiki/XIAO-BLE/Seeed_Studio_XIAO_nRF52840_Plus_SCH_PCB_v1.1.zip)
+
+## 実機での確認項目
+
+- USB 接続後に画面が点灯し、文字の向き、色、画面端の欠けを確認できる。
+- 起動時に Rokibo のロゴが表示され、自動で通常画面に切り替わる。
+- 左右のキー、トラックボール、USB Studio が使える。
+- 左右を順に切断すると、対応する `L` / `R` の行が `--` になり、`DROP` が1増える。再接続すると回数はそのままで電池残量と RSSI が表示される。
+- 出力先とレイヤーを切り替えると表示が追従する。
+- Shift を押しながら `2` を押すと、下段の中央に `Shift`、右に JIS では `"`、US では `@` が出る。`F10` はどちらの配列でもそのまま表示される。
+- KEY1 の長押しで JIS／US が切り替わり、ドングルの再起動後も選択が保持される。
+- KEY1 で画面が切り替わり、KEY2 でバックライトが切り替わる。
+- KEY2 を長押しするたびに明るさが変わり、再点灯や再起動で選んだ明るさに戻る。
+- Studio で倍率と CPI を変更すると、`TRACKBALL` 画面の表示が追従する。
+- センサー画面で基板を傾けたり回したりすると `ACC` と `GYR` が変わり、マイクの近くで音を出すとバーが伸びる。
+- 15秒操作しないと消灯し、キー入力で点灯する。`&ips IPS_TOG` で消した後は、文字を入力しても消えたままになる。
+- `Settings` レイヤーの U、I、O で画面が切り替わり、Y でロゴが表示される。J で点灯と消灯が切り替わる。
