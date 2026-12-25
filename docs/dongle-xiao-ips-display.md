@@ -84,6 +84,19 @@ Studio では `Dongle Display` という名前で、ほかのキーにも割り�
 
 画面のないドングルや right central 構成では、`&ips` キーを押しても何も起きません。
 
+### 既定値の変更
+
+次の値は、`config/rokibo_rev2_xiao_ips.conf` を作って書くと変更できます。
+変更後はビルドし直して Plus に書き込みます。 [設定の定義](../boards/shields/rokibo_rev2_xiao_ips/Kconfig.defconfig)
+
+| 設定 | 既定値 | 内容 |
+| --- | --- | --- |
+| `CONFIG_ROKIBO_DISPLAY_AUTO_OFF_SECONDS` | `15` | 自動消灯までの秒数。`0` で自動消灯しない。 |
+| `CONFIG_ROKIBO_DISPLAY_LOGO_MS` | `3000` | 起動時にロゴを表示する時間（ミリ秒）。`0` で省略する。 |
+| `CONFIG_ROKIBO_DISPLAY_BATTERY_GOOD` | `50` | 電池残量を緑で表示する下限（%）。`BATTERY_LOW` 以上にする。 |
+| `CONFIG_ROKIBO_DISPLAY_BATTERY_LOW` | `20` | 電池残量を黄で表示する下限（%）。これより低いと赤になる。 |
+| `CONFIG_ROKIBO_DISPLAY_DEFAULT_LAYOUT_US` | `n` | `y` にすると、キー表示の初期値が US になる。KEY1 の長押しで選んだ配列が保存されていれば、そちらを使う。 |
+
 ### トラックボール設定の表示
 
 | 表示 | Rokibo Studio で対応する項目 |

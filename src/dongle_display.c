@@ -36,10 +36,9 @@
 #define SPLIT_SLOT_COUNT CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
 #define SENSOR_REFRESH_MS 2000
 #define SENSOR_EXPIRY_MS 4000
-#define LOGO_DURATION_MS 3000
 #define DISPLAY_KEY_HOLD_MS 700
 #define BRIGHTNESS_NOTICE_MS 1100
-#define AUTO_OFF_MS 15000
+#define AUTO_OFF_MS (CONFIG_ROKIBO_DISPLAY_AUTO_OFF_SECONDS * MSEC_PER_SEC)
 #define RSSI_REFRESH_MS 1000
 #define SIDE_QUERY_MS 2000
 #define SIDE_QUERY_LIMIT 5
@@ -141,7 +140,8 @@ static int backlight_load(const char *name, size_t len, settings_read_cb read_cb
     return 0;
 }
 
-SETTINGS_STATIC_HANDLER_DEFINE(rokibo_backlight, "rokibo_backlight", NULL, backlight_load, NULL, NULL);
+SETTINGS_STATIC_HANDLER_DEFINE(rokibo_backlight, "rokibo_backlight", NULL, backlight_load, NULL,
+                               NULL);
 
 static int backlight_set(uint8_t percent) {
     const struct device *dev = DEVICE_DT_GET(DT_PARENT(DT_NODELABEL(rokibo_lcd_backlight)));
@@ -311,8 +311,8 @@ static bool read_rssi(struct bt_conn *conn, int8_t *rssi) {
     if (bt_hci_get_conn_handle(conn, &handle)) {
         return false;
     }
-    struct net_buf *command = bt_hci_cmd_create(BT_HCI_OP_READ_RSSI,
-                                                sizeof(struct bt_hci_cp_read_rssi));
+    struct net_buf *command =
+        bt_hci_cmd_create(BT_HCI_OP_READ_RSSI, sizeof(struct bt_hci_cp_read_rssi));
     if (!command) {
         return false;
     }
@@ -390,9 +390,9 @@ static void show_battery(struct half_row *row, int level) {
         lv_obj_set_style_text_color(row->battery, lv_color_hex(COLOR_HEADING), 0);
         return;
     }
-    lv_color_t color = lv_color_hex(level >= 50   ? COLOR_GOOD
-                                    : level >= 20 ? COLOR_FAIR
-                                                  : COLOR_POOR);
+    lv_color_t color = lv_color_hex(level >= CONFIG_ROKIBO_DISPLAY_BATTERY_GOOD  ? COLOR_GOOD
+                                    : level >= CONFIG_ROKIBO_DISPLAY_BATTERY_LOW ? COLOR_FAIR
+                                                                                 : COLOR_POOR);
     lv_bar_set_value(row->battery_bar, level, LV_ANIM_OFF);
     lv_obj_set_style_bg_color(row->battery_bar, color, LV_PART_INDICATOR);
     lv_label_set_text_fmt(row->battery, "%d%%", level);
@@ -491,14 +491,13 @@ static void update_status_page(void) {
 
 static void update_scale(lv_obj_t *label, const struct device *processor) {
     struct zmk_input_processor_runtime_config config;
-    if (zmk_input_processor_runtime_get_config(processor, NULL, &config) ||
-        !config.scale_divisor) {
+    if (zmk_input_processor_runtime_get_config(processor, NULL, &config) || !config.scale_divisor) {
         set_text(label, "--");
         return;
     }
 
-    uint64_t scale = ((uint64_t)config.scale_multiplier * 100 + config.scale_divisor / 2) /
-                     config.scale_divisor;
+    uint64_t scale =
+        ((uint64_t)config.scale_multiplier * 100 + config.scale_divisor / 2) / config.scale_divisor;
     char text[12];
     if (scale >= 100000) {
         set_text(label, "999x+");
@@ -694,7 +693,7 @@ static void update_screen(lv_timer_t *timer) {
         kept_off = was_lit;
         set_lit(!was_lit);
     }
-    if (now - last_activity >= AUTO_OFF_MS) {
+    if (AUTO_OFF_MS > 0 && now - last_activity >= AUTO_OFF_MS) {
         set_lit(false);
     }
     if (!backlight_on || now >= brightness_notice_end) {
@@ -811,13 +810,13 @@ static void make_half_row(lv_obj_t *page, int index) {
                              ALIGN_RIGHT, COLOR_HEADING, "");
     for (int i = 0; i < SIGNAL_BARS; i++) {
         int bar_height = 3 + i * 3;
-        row->signal_bars[i] = make_box(page, SIGNAL_X + 4 + i * 5, y + 14 - bar_height, 4,
-                                       bar_height, COLOR_TRACK);
+        row->signal_bars[i] =
+            make_box(page, SIGNAL_X + 4 + i * 5, y + 14 - bar_height, 4, bar_height, COLOR_TRACK);
     }
-    row->rssi = make_cell(page, SIGNAL_X + 24, y, DROP_X - SIGNAL_X - 26, height, NORMAL, ALIGN_RIGHT,
-                          COLOR_HEADING, "");
-    row->drops = make_cell(page, DROP_X + 1, y, SCREEN_WIDTH - DROP_X - 1, height, NORMAL, ALIGN_CENTER,
-                           COLOR_VALUE, "");
+    row->rssi = make_cell(page, SIGNAL_X + 24, y, DROP_X - SIGNAL_X - 26, height, NORMAL,
+                          ALIGN_RIGHT, COLOR_HEADING, "");
+    row->drops = make_cell(page, DROP_X + 1, y, SCREEN_WIDTH - DROP_X - 1, height, NORMAL,
+                           ALIGN_CENTER, COLOR_VALUE, "");
     row->battery_shown = row->rssi_shown = INT_MAX;
 }
 
@@ -834,8 +833,8 @@ static void make_status_page(lv_obj_t *page) {
               COLOR_HEADING, "BAT");
     make_cell(page, SIGNAL_X, HEADING_Y, DROP_X - SIGNAL_X, HEADING_HEIGHT, SMALL, ALIGN_CENTER,
               COLOR_HEADING, "RSSI");
-    make_cell(page, DROP_X + 1, HEADING_Y, SCREEN_WIDTH - DROP_X - 1, HEADING_HEIGHT, SMALL, ALIGN_CENTER,
-              COLOR_HEADING, "DROP");
+    make_cell(page, DROP_X + 1, HEADING_Y, SCREEN_WIDTH - DROP_X - 1, HEADING_HEIGHT, SMALL,
+              ALIGN_CENTER, COLOR_HEADING, "DROP");
     for (int row = 0; row < SPLIT_SLOT_COUNT; row++) {
         make_half_row(page, row);
     }
@@ -975,7 +974,11 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_center(brightness_notice);
     lv_obj_add_flag(brightness_notice, LV_OBJ_FLAG_HIDDEN);
 
-    splash_end = k_uptime_get() + LOGO_DURATION_MS;
-    lv_timer_create(update_screen, 100, NULL);
+    splash_end = k_uptime_get() + CONFIG_ROKIBO_DISPLAY_LOGO_MS;
+    lv_timer_t *timer = lv_timer_create(update_screen, 100, NULL);
+    if (CONFIG_ROKIBO_DISPLAY_LOGO_MS == 0) {
+        /* Replace the logo before the first frame is drawn. */
+        lv_timer_ready(timer);
+    }
     return display_root;
 }

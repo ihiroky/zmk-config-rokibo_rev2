@@ -20,7 +20,8 @@ enum keyboard_layout {
     KEYBOARD_LAYOUT_US = 1,
 };
 
-static enum keyboard_layout keyboard_layout = KEYBOARD_LAYOUT_JIS;
+static enum keyboard_layout keyboard_layout =
+    IS_ENABLED(CONFIG_ROKIBO_DISPLAY_DEFAULT_LAYOUT_US) ? KEYBOARD_LAYOUT_US : KEYBOARD_LAYOUT_JIS;
 
 static int load_layout(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
     if (strcmp(name, "layout") != 0) {
@@ -209,8 +210,8 @@ static void modifier_text(uint8_t mods, char *text, size_t size) {
     unsigned int groups = ctrl + shift + alt + gui;
 
     if (groups >= 3) {
-        snprintk(text, size, "%s%s%s%s", ctrl ? "C " : "", shift ? "S " : "",
-                 alt ? "A " : "", gui ? "G" : "");
+        snprintk(text, size, "%s%s%s%s", ctrl ? "C " : "", shift ? "S " : "", alt ? "A " : "",
+                 gui ? "G" : "");
     } else {
         snprintk(text, size, "%s%s%s%s", ctrl ? "Ctrl " : "", shift ? "Shift " : "",
                  alt ? "Alt " : "", gui ? "GUI" : "");
@@ -236,7 +237,8 @@ void dongle_key_display_text(char *modifiers, size_t modifiers_size, char *key, 
     }
     if (ZMK_HID_USAGE_PAGE(shown.usage) == HID_USAGE_KEY) {
         uint8_t mods = held ? live_modifiers : shown.modifiers;
-        keyboard_text(ZMK_HID_USAGE_ID(shown.usage), mods & SHIFT_MASK, keyboard_layout, key, key_size);
+        keyboard_text(ZMK_HID_USAGE_ID(shown.usage), mods & SHIFT_MASK, keyboard_layout, key,
+                      key_size);
     } else {
         consumer_text(ZMK_HID_USAGE_ID(shown.usage), key, key_size);
     }
