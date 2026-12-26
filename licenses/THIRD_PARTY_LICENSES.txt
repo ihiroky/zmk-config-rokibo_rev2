@@ -24,7 +24,7 @@ ZMK Studio messages
 zmk-driver-pmw3610-with-custom-studio-rpc
   License : MIT
   Source  : https://github.com/ihiroky/zmk-driver-pmw3610-with-custom-studio-rpc
-  Commit  : db2d1a1e7442efef344148931651648fb4da0d7e
+  Commit  : baa75eb518bac27c562ce3cadbd1b497062039aa
 
 zmk-feature-custom-settings
   License : MIT

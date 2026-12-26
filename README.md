@@ -67,7 +67,7 @@ right centralをホストにBLE接続する場合、rightはleftとの分割接�
 ドングル構成ではrightのBLE接続先はドングル1台です。
 ZMKのnice!nano測定データでは、接続中の待機電流のうち通信分は、ホスト1台と接続したcentralが約0.51 mA、peripheralが約0.02 mAで、差は約0.49 mAです。 [ZMKの電流データ](https://github.com/zmkfirmware/zmk/blob/main/docs/src/data/power.js)
 
-RokiboのPMW3610は、ボールの動きが止まってから約1秒でRUNからREST1へ移る設定です。
+RokiboのPMW3610は、ボールの動きが止まってから約0.13秒（128 ms）でRUNからREST1へ移るのが既定です。
 センサー単体の典型電流は1.8 V側でRUNが600 µA、REST1が36 µA、REST2が16 µA、REST3が7 µAです。
 両構成でセンサーが休止すると、右側全体の待機電流に占めるBLEの割合が大きくなり、ドングル化による電池持ちの差が出やすくなります。
 ボール操作中は両構成でセンサーが動作し、ドングル構成のrightは移動量をBLEで送ります。 [右側のセンサー設定](boards/shields/rokibo_rev2/rokibo_rev2_right.conf#L16) [PMW3610データシート](https://www.alldatasheet.com/html-pdf/899003/PIXART/PMW3610DM-SUDU/1597/7/PMW3610DM-SUDU.html)
