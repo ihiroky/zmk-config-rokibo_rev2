@@ -6,6 +6,7 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <behaviors/rgbled_widget.dtsi>
 #include <dt-bindings/rokibo/display.h>
+#include "custom_hold_taps.dtsi"
 #include "keys_jp.h"
 
 &mt {
@@ -43,74 +44,6 @@
             compatible = "rokibo,behavior-display";
             #binding-cells = <1>;
             display-name = "Dongle Display";
-        };
-        // Spare hold-taps edited by Rokibo Studio's key behaviors menu. Tap dances (&ctd <ID>) and
-        // mod-morphs (&cmm <ID>) need no spares; Rokibo Studio creates them.
-        // Keep node names within 17 characters: the settings key has a 63 character limit, and one
-        // key over it makes the whole Studio settings reset fail.
-        custom_ht1: custom_hold_tap_1 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 1";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
-        };
-        custom_ht2: custom_hold_tap_2 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 2";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
-        };
-        custom_ht3: custom_hold_tap_3 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 3";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
-        };
-        custom_ht4: custom_hold_tap_4 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 4";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
-        };
-        custom_ht5: custom_hold_tap_5 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 5";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
-        };
-        custom_ht6: custom_hold_tap_6 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 6";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
-        };
-        custom_ht7: custom_hold_tap_7 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 7";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
-        };
-        custom_ht8: custom_hold_tap_8 {
-            compatible = "zmk,behavior-runtime-hold-tap";
-            #binding-cells = <2>;
-            display-name = "Custom Hold-Tap 8";
-            flavor = "hold-preferred";
-            tapping-term-ms = <200>;
-            bindings = <&kp>, <&kp>;
         };
     };
     macros {

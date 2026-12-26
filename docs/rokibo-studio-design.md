@@ -66,7 +66,7 @@ Rokibo の既定値は両方とも `hold-preferred`、判定時間と連続タ�
 
 たとえば通常は右クリック、左 Ctrl を押していれば進む（MB5）とする Mod-Morph は、一覧にそのとおりの文で表示できる。
 編集時は通常時の動作、条件となる修飾キー、条件成立時の動作を個別に指定する。
-[既存の Hold-Tap 設定と予備の定義](../config/rokibo_rev2.keymap)
+[既存の Hold-Tap 設定](../config/rokibo_rev2.keymap) · [予備の定義](../config/custom_hold_taps.dtsi)
 
 ## コンボと Behavior の参照
 
@@ -151,7 +151,7 @@ RPC は Behavior のローカル ID と定義の ID で対象を指定し、Stud
 
 `&mt` と `&lt` は `fixed-bindings` を指定し、長押しとタップの Behavior を固定して判定ルールだけを変更できる。
 Tap Dance と Mod-Morph は、それぞれ16件まで Studio から作成、削除できる。
-Hold-Tap は2つの引数を長押しとタップに使い、定義の ID を渡せないため、キーマップに予備の定義を8件置いた。1つの定義を引数の異なる複数のキーで使い回せる。
+Hold-Tap は2つの引数を長押しとタップに使い、定義の ID を渡せないため、予備の定義 `&cht1`〜`&cht8` を `config/custom_hold_taps.dtsi` に置いた。1つの定義を引数の異なる複数のキーで使い回せる。
 `&mt` と `&lt` は動作を変更できないため、空き枠に数えない。
 キー動作の画面の「追加」は、空いている ID か、予備の Hold-Tap に中身と名前を設定する。どこかに割り当てたままの ID は、新しい定義に使わない。
 名前は Behavior ごとに別の設定として保存し、Rokibo Studio はキーマップ、コンボ、キー動作の画面で Devicetree の `display-name` の代わりに表示する。
@@ -159,7 +159,7 @@ Hold-Tap は2つの引数を長押しとタップに使い、定義の ID を渡
 キーマップの選択肢からは、このうち動作を変更できる空き枠だけを隠し、Mod-Tap と Layer-Tap は常に表示する。
 参照の一部を読めなかったときは、すべての定義を表示する。
 再帰的な呼び出しを防ぐため、実行時に変更する Behavior の動作には、ほかの実行時変更の対象を指定できない。
-[予備の定義](../config/rokibo_rev2.keymap)
+[予備の定義](../config/custom_hold_taps.dtsi)
 
 Macro は「マクロとコンボ」の画面で、既存の Runtime Macro モジュールの RPC により作成、編集、削除する。
 キーマップとコンボからは `&rmacro` とスロット番号で呼び出す。
