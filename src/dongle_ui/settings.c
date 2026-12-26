@@ -13,7 +13,7 @@
 #include <zmk/studio/custom.h>
 #include <zmk/workqueue.h>
 
-#include "dongle_display_settings.h"
+#include "settings.h"
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

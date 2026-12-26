@@ -5,7 +5,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/byteorder.h>
 
-#include "dongle_board_sensors.h"
+#include "board_sensors.h"
 
 #define MIC_NODE DT_NODELABEL(pdm0)
 /* 1.28 MHz / 80 = 16 kHz, so one block is 20 ms. */
@@ -112,7 +112,7 @@ static void stop_motion(void) {
     imu = MOTION_NONE;
 }
 
-static void read_motion(struct dongle_board_readings *readings, int64_t now) {
+static void read_motion(struct board_readings *readings, int64_t now) {
     if (imu == MOTION_NONE && now >= motion_retry_at) {
         probe_motion(now);
     }
@@ -209,7 +209,7 @@ static void stop_mic(void) {
     mic_level = 0;
 }
 
-static void read_mic(struct dongle_board_readings *readings, int64_t now) {
+static void read_mic(struct board_readings *readings, int64_t now) {
     if (!mic_running && now >= mic_retry_at) {
         start_mic(now);
     }
@@ -223,8 +223,8 @@ static void read_mic(struct dongle_board_readings *readings, int64_t now) {
         int32_t mean = totals.sum / (int32_t)totals.samples;
         uint32_t mean_square = totals.square_sum / totals.samples - (int64_t)mean * mean;
         uint8_t level = 0;
-        for (uint32_t threshold = 16; level < DONGLE_MIC_STEPS &&
-                                      mean_square >= threshold * threshold; threshold *= 2) {
+        for (uint32_t threshold = 16;
+             level < BOARD_MIC_STEPS && mean_square >= threshold * threshold; threshold *= 2) {
             level++;
         }
         mic_level = MAX(level, mic_level ? mic_level - 1 : 0);
@@ -239,14 +239,14 @@ static void read_mic(struct dongle_board_readings *readings, int64_t now) {
     readings->mic_level = mic_level;
 }
 
-void dongle_board_sensors_read(struct dongle_board_readings *readings) {
+void board_sensors_read(struct board_readings *readings) {
     int64_t now = k_uptime_get();
-    *readings = (struct dongle_board_readings){0};
+    *readings = (struct board_readings){0};
     read_motion(readings, now);
     read_mic(readings, now);
 }
 
-void dongle_board_sensors_stop(void) {
+void board_sensors_stop(void) {
     stop_mic();
     stop_motion();
     mic_retry_at = 0;
