@@ -57,7 +57,7 @@ def prepare_workspace(local_modules=()):
     apply_patch("zmk", "zmk-dya-studio-uart.patch")
     apply_patch("zmk", "zmk-keymap-reset.patch")
     apply_patch("zmk-feature-custom-settings", "zmk-custom-settings-relay-payload.patch")
-    apply_patch("zmk-feature-runtime-combo", "zmk-runtime-combo.patch")
+    apply_patch("zmk-feature-custom-settings", "zmk-custom-settings-behavior-load.patch")
 
 
 def main():
