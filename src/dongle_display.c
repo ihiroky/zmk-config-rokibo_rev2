@@ -1,5 +1,6 @@
 #include <errno.h>
 #include <limits.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <lvgl.h>
@@ -42,6 +43,8 @@
 #define RSSI_REFRESH_MS 1000
 #define SIDE_QUERY_MS 2000
 #define SIDE_QUERY_LIMIT 5
+#define MOTION_LINGER_MS 700
+#define MOTION_LIMIT 9999
 
 #define SCREEN_WIDTH DT_PROP(DT_CHOSEN(zephyr_display), width)
 #define SCREEN_HEIGHT DT_PROP(DT_CHOSEN(zephyr_display), height)
@@ -92,11 +95,16 @@ static lv_obj_t *layer_label;
 static lv_obj_t *layout_label;
 static lv_obj_t *modifiers_label;
 static lv_obj_t *key_label;
+#define ARROW_SIZE 11
+static lv_obj_t *motion_arrow;
+static lv_point_precise_t motion_arrow_points[5];
+static lv_obj_t *motion_label;
 static lv_obj_t *cpi_label;
 static lv_obj_t *cursor_scale_label;
 static lv_obj_t *scroll_scale_label;
 static lv_obj_t *report_interval_label;
 static lv_obj_t *scroll_layers_label;
+static lv_obj_t *motion_axis_labels[2];
 static lv_obj_t *accel_labels[3];
 static lv_obj_t *gyro_labels[3];
 static lv_obj_t *mic_meter;
@@ -189,6 +197,36 @@ static void input_activity(struct input_event *event, void *user_data) {
 }
 
 INPUT_CALLBACK_DEFINE(NULL, input_activity, NULL);
+
+/* Sensor counts since the last screen update. */
+static atomic_t motion_counts[2];
+
+/* Input callbacks run in name order. This name sorts before ZMK's input_handler_N, whose
+ * processors rewrite the event, so the counts are the sensor's own even while scrolling. */
+static void count_motion(struct input_event *event, void *user_data) {
+    ARG_UNUSED(user_data);
+    if (event->type == INPUT_EV_REL && (event->code == INPUT_REL_X || event->code == INPUT_REL_Y)) {
+        atomic_add(&motion_counts[event->code == INPUT_REL_Y], event->value);
+    }
+}
+
+INPUT_CALLBACK_DEFINE(DEVICE_DT_GET(DT_NODELABEL(trackball_input)), count_motion, NULL);
+
+/* The movement in the latest screen update that had any, kept briefly so that it can be read. */
+static int motion_shown[2];
+static int64_t motion_end;
+
+static void update_motion(int64_t now) {
+    int x = atomic_set(&motion_counts[0], 0);
+    int y = atomic_set(&motion_counts[1], 0);
+    if (x || y) {
+        motion_shown[0] = CLAMP(x, -MOTION_LIMIT, MOTION_LIMIT);
+        motion_shown[1] = CLAMP(y, -MOTION_LIMIT, MOTION_LIMIT);
+        motion_end = now + MOTION_LINGER_MS;
+    } else if (now >= motion_end) {
+        motion_shown[0] = motion_shown[1] = 0;
+    }
+}
 
 static int key_activity(const zmk_event_t *event) {
     ARG_UNUSED(event);
@@ -468,6 +506,58 @@ static void update_halves(void) {
     }
 }
 
+/* Points the arrow in the nearest of eight directions. Positive Y is down, as on the screen. */
+static void point_arrow(int x, int y) {
+    /* An axis counts when it is over tan(22.5 degrees), about 5/12, of the other. */
+    int dx = abs(x) * 12 > abs(y) * 5 ? (x > 0 ? 1 : -1) : 0;
+    int dy = abs(y) * 12 > abs(x) * 5 ? (y > 0 ? 1 : -1) : 0;
+    const int center = ARROW_SIZE / 2;
+    const int reach = dx && dy ? 4 : 5;
+    const int head = dx && dy ? 6 : 4;
+    const int tip_x = center + dx * reach;
+    const int tip_y = center + dy * reach;
+    /* The barbs are the backward direction turned 45 degrees each way. */
+    const int barb_x[] = {CLAMP(dy - dx, -1, 1), CLAMP(-dx - dy, -1, 1)};
+    const int barb_y[] = {CLAMP(-dx - dy, -1, 1), CLAMP(dx - dy, -1, 1)};
+    const lv_point_precise_t points[] = {
+        {center - dx * reach, center - dy * reach},
+        {tip_x, tip_y},
+        {tip_x + barb_x[0] * head, tip_y + barb_y[0] * head},
+        {tip_x, tip_y},
+        {tip_x + barb_x[1] * head, tip_y + barb_y[1] * head},
+    };
+    BUILD_ASSERT(sizeof(points) == sizeof(motion_arrow_points));
+    if (memcmp(points, motion_arrow_points, sizeof(points)) != 0) {
+        memcpy(motion_arrow_points, points, sizeof(points));
+        lv_line_set_points(motion_arrow, motion_arrow_points, ARRAY_SIZE(motion_arrow_points));
+    }
+}
+
+/* Shares the key's cell. A key takes priority because it may only be shown for a moment. */
+static void show_motion(bool key_shown) {
+    const int x = motion_shown[0];
+    const int y = motion_shown[1];
+    const bool visible = !key_shown && (x || y);
+    if (visible) {
+        point_arrow(x, y);
+        char text[8];
+        snprintk(text, sizeof(text), "%d", MIN((int)lv_sqrt32(x * x + y * y), MOTION_LIMIT));
+        set_text(motion_label, text);
+    }
+    if (visible == lv_obj_has_flag(motion_label, LV_OBJ_FLAG_HIDDEN)) {
+        lv_obj_update_flag(motion_label, LV_OBJ_FLAG_HIDDEN, !visible);
+        lv_obj_update_flag(motion_arrow, LV_OBJ_FLAG_HIDDEN, !visible);
+    }
+}
+
+static void update_motion_axes(void) {
+    for (int axis = 0; axis < ARRAY_SIZE(motion_axis_labels); axis++) {
+        char text[8];
+        snprintk(text, sizeof(text), "%d", motion_shown[axis]);
+        set_text(motion_axis_labels[axis], text);
+    }
+}
+
 static void update_status_page(void) {
     char text[64];
     struct zmk_endpoint_instance endpoint = zmk_endpoint_get_selected();
@@ -508,6 +598,7 @@ static void update_status_page(void) {
                                    0);
         lv_label_set_text(key_label, key);
     }
+    show_motion(key[0] != '\0');
 }
 
 static void update_scale(lv_obj_t *label, const struct device *processor) {
@@ -624,6 +715,7 @@ static void update_screen(lv_timer_t *timer) {
     ARG_UNUSED(timer);
     const int64_t now = k_uptime_get();
     const bool was_lit = backlight_on;
+    update_motion(now);
     bool page_pressed = atomic_set(&page_presses, 0) & 1;
     bool layout_pressed = atomic_set(&layout_presses, 0) & 1;
     bool backlight_pressed = atomic_set(&backlight_presses, 0) & 1;
@@ -750,6 +842,7 @@ static void update_screen(lv_timer_t *timer) {
         update_scale(cursor_scale_label, mouse_processor);
         update_scale(scroll_scale_label, scroll_processor);
         update_scroll_layers();
+        update_motion_axes();
         update_sensor_settings(page_changed || !was_lit);
         break;
     case PAGE_SENSORS:
@@ -883,6 +976,18 @@ static void make_status_page(lv_obj_t *page) {
     lv_label_set_text(key_label, "");
     lv_obj_align(key_label, LV_ALIGN_CENTER, 136 - SCREEN_WIDTH / 2,
                  FOOTER_Y + 1 + FOOTER_HEIGHT / 2 - SCREEN_HEIGHT / 2);
+
+    motion_arrow = lv_line_create(page);
+    lv_obj_set_pos(motion_arrow, 116, FOOTER_Y + 1 + (FOOTER_HEIGHT - ARROW_SIZE) / 2);
+    lv_obj_set_size(motion_arrow, ARROW_SIZE, ARROW_SIZE);
+    lv_obj_set_style_line_color(motion_arrow, lv_color_hex(COLOR_GOOD), 0);
+    lv_obj_set_style_line_width(motion_arrow, 2, 0);
+    lv_obj_add_flag(motion_arrow, LV_OBJ_FLAG_HIDDEN);
+    /* The previous page's arrow is gone, so make the next one set its points. */
+    memset(motion_arrow_points, 0, sizeof(motion_arrow_points));
+    motion_label = make_cell(page, 129, FOOTER_Y + 1, 29, FOOTER_HEIGHT - 1, SMALL, ALIGN_RIGHT,
+                             COLOR_VALUE, "");
+    lv_obj_add_flag(motion_label, LV_OBJ_FLAG_HIDDEN);
 }
 
 static void make_title(lv_obj_t *page, const char *title) {
@@ -890,23 +995,42 @@ static void make_title(lv_obj_t *page, const char *title) {
     make_cell(page, 0, 0, SCREEN_WIDTH, HEADER_HEIGHT, NORMAL, ALIGN_CENTER, COLOR_BRAND, title);
 }
 
+/* The settings page has three rows of settings and a lower one for the movement. */
+#define SETTING_HEIGHT 16
+#define SETTING_Y(row) (HEADER_HEIGHT + (row) * SETTING_HEIGHT)
+#define MOTION_Y SETTING_Y(3)
+
 static lv_obj_t *make_setting(lv_obj_t *page, int x, int y, int width, const char *title) {
-    make_cell(page, x + 4, y, 40, 20, SMALL, ALIGN_LEFT, COLOR_HEADING, title);
-    return make_cell(page, x + 38, y, width - 42, 20, NORMAL, ALIGN_RIGHT, COLOR_VALUE, "--");
+    const int height = SETTING_HEIGHT - 1;
+    make_cell(page, x + 4, y, 40, height, SMALL, ALIGN_LEFT, COLOR_HEADING, title);
+    return make_cell(page, x + 38, y, width - 42, height, NORMAL, ALIGN_RIGHT, COLOR_VALUE, "--");
 }
 
 static void make_settings_page(lv_obj_t *page) {
+    static const char *const axes[] = {"X", "Y"};
     const int half = SCREEN_WIDTH / 2;
     make_title(page, "TRACKBALL");
-    cpi_label = make_setting(page, 0, 19, half, "CPI");
-    report_interval_label = make_setting(page, half, 19, half, "Min");
-    make_rule(page, 0, 39, SCREEN_WIDTH, 1);
-    cursor_scale_label = make_setting(page, 0, 40, half, "Move");
-    scroll_scale_label = make_setting(page, half, 40, half, "Scroll");
-    make_rule(page, 0, 60, SCREEN_WIDTH, 1);
-    make_rule(page, half, HEADER_HEIGHT, 1, 60 - HEADER_HEIGHT);
-    make_cell(page, 4, 60, 66, 20, SMALL, ALIGN_LEFT, COLOR_HEADING, "Scroll layers");
-    scroll_layers_label = make_cell(page, 72, 60, 84, 20, NORMAL, ALIGN_RIGHT, COLOR_VALUE, "--");
+    cpi_label = make_setting(page, 0, SETTING_Y(0), half, "CPI");
+    report_interval_label = make_setting(page, half, SETTING_Y(0), half, "Min");
+    cursor_scale_label = make_setting(page, 0, SETTING_Y(1), half, "Move");
+    scroll_scale_label = make_setting(page, half, SETTING_Y(1), half, "Scroll");
+    make_cell(page, 4, SETTING_Y(2), 66, SETTING_HEIGHT - 1, SMALL, ALIGN_LEFT, COLOR_HEADING,
+              "Scroll layers");
+    scroll_layers_label = make_cell(page, 72, SETTING_Y(2), 84, SETTING_HEIGHT - 1, NORMAL,
+                                    ALIGN_RIGHT, COLOR_VALUE, "--");
+    for (int axis = 0; axis < ARRAY_SIZE(axes); axis++) {
+        int x = axis * half;
+        make_cell(page, x + 4, MOTION_Y, 12, SCREEN_HEIGHT - MOTION_Y, SMALL, ALIGN_LEFT,
+                  COLOR_HEADING, axes[axis]);
+        motion_axis_labels[axis] = make_cell(page, x + 20, MOTION_Y, half - 24,
+                                             SCREEN_HEIGHT - MOTION_Y, SMALL, ALIGN_RIGHT,
+                                             COLOR_GOOD, "0");
+    }
+    for (int row = 1; row <= 3; row++) {
+        make_rule(page, 0, SETTING_Y(row) - 1, SCREEN_WIDTH, 1);
+    }
+    make_rule(page, half, HEADER_HEIGHT, 1, SETTING_Y(2) - 1 - HEADER_HEIGHT);
+    make_rule(page, half, MOTION_Y, 1, SCREEN_HEIGHT - MOTION_Y);
 }
 
 static void make_sensor_page(lv_obj_t *page) {
