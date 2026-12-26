@@ -64,6 +64,7 @@
 - ドングルは設定読み込み後に新しい endpoint API で USB を優先する。左右の電池残量は従来と同じ USB HID インターフェースで送る。
 - USB Studio RPC は XIAO BLE が持つ CDC ポートを使う。ディープスリープは左右のシールドで有効にし、USB ドングルでは無効にする。
 - Studio の送信中に CDC のバッファが満杯になった場合は、USB の処理を継続できるよう送信コールバックから戻り、次の通知で再開する。 [Studio UART の修正](../patches/zmk-dya-studio-uart.patch)
+- Studio から設定を初期化するときは、現在の割り当てが初期値と同じキーの保存データも削除する。元の実装では残り、後のファームウェアで初期キーマップを変えたときに古い割り当てが優先される。あわせて未保存の変更を破棄し、レイヤー名も再起動を待たずに初期値へ戻す。現在のレイヤー数やキー数の範囲外にある保存データは読み飛ばし、削除はしない。 [キーマップ初期化の修正](../patches/zmk-keymap-reset.patch)
 - 再接続修正は外部ブランチの Zephyr 4 系向けコミットをもとに移植した。central はスキャンと GATT 探索・購読を復旧し、peripheral は Zephyr 4.1 の `recycled` コールバックと遅延処理で再広告する。電池残量の購読は再接続の判定から除外している。 [スキャン修正](https://github.com/youknowfred/zmk/commit/e96a20c6afa891250cffdfae2112e7c15d06df49) · [GATT・再広告の修正](https://github.com/youknowfred/zmk/commit/d62e565c8bf0d09512cd1d63775cdffb7d75cb59) · [DYA 向けの移植パッチ](../patches/zmk-dya-split-reconnect.patch)
 
 ### ローカルビルド
