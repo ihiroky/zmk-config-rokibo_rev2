@@ -37,7 +37,7 @@ manifest:
           - trusted-firmware-m
     - name: zmk-driver-pmw3610-with-custom-studio-rpc
       remote: ihiroky
-      revision: db2d1a1e7442efef344148931651648fb4da0d7e # main
+      revision: baa75eb518bac27c562ce3cadbd1b497062039aa # main
     - name: zmk-feature-custom-settings
       remote: cormoran
       revision: c6a7fef3a3be3d3ace5de9a4b0628c6418cd1f3f # main
