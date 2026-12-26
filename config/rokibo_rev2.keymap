@@ -44,6 +44,8 @@
             display-name = "Dongle Display";
         };
         // Spare definitions edited by Rokibo Studio's key behaviors menu.
+        // Keep node names within 17 characters: the settings key has a 63 character limit, and one
+        // key over it makes the whole Studio settings reset fail.
         custom_ht1: custom_hold_tap_1 {
             compatible = "zmk,behavior-runtime-hold-tap";
             #binding-cells = <2>;
@@ -52,14 +54,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm1: custom_mod_morph_1 {
+        custom_mm1: mod_morph_1 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 1";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td1: custom_tap_dance_1 {
+        custom_td1: tap_dance_1 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 1";
@@ -74,14 +76,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm2: custom_mod_morph_2 {
+        custom_mm2: mod_morph_2 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 2";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td2: custom_tap_dance_2 {
+        custom_td2: tap_dance_2 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 2";
@@ -96,14 +98,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm3: custom_mod_morph_3 {
+        custom_mm3: mod_morph_3 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 3";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td3: custom_tap_dance_3 {
+        custom_td3: tap_dance_3 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 3";
@@ -118,14 +120,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm4: custom_mod_morph_4 {
+        custom_mm4: mod_morph_4 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 4";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td4: custom_tap_dance_4 {
+        custom_td4: tap_dance_4 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 4";
@@ -140,14 +142,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm5: custom_mod_morph_5 {
+        custom_mm5: mod_morph_5 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 5";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td5: custom_tap_dance_5 {
+        custom_td5: tap_dance_5 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 5";
@@ -162,14 +164,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm6: custom_mod_morph_6 {
+        custom_mm6: mod_morph_6 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 6";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td6: custom_tap_dance_6 {
+        custom_td6: tap_dance_6 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 6";
@@ -184,14 +186,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm7: custom_mod_morph_7 {
+        custom_mm7: mod_morph_7 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 7";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td7: custom_tap_dance_7 {
+        custom_td7: tap_dance_7 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 7";
@@ -206,14 +208,14 @@
             tapping-term-ms = <200>;
             bindings = <&kp>, <&kp>;
         };
-        custom_mm8: custom_mod_morph_8 {
+        custom_mm8: mod_morph_8 {
             compatible = "zmk,behavior-runtime-mod-morph";
             #binding-cells = <0>;
             display-name = "Custom Mod-Morph 8";
             bindings = <&none>, <&none>;
             mods = <0>;
         };
-        custom_td8: custom_tap_dance_8 {
+        custom_td8: tap_dance_8 {
             compatible = "zmk,behavior-runtime-tap-dance";
             #binding-cells = <0>;
             display-name = "Custom Tap Dance 8";
