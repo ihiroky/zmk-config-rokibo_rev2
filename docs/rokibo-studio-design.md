@@ -125,7 +125,7 @@ Rokibo 固有のファームウェア機能は、DYA Studio の Level 3 の構�
 変更は RAM 上で行い、保存要求でまとめてフラッシュに書き込む。
 書き込み系の要求は Studio のロックが解除されているときだけ受け付ける。
 ファームウェアが保存値を読み出して既存の変換処理に反映し、設定の初期値は Devicetree から取る。
-コンボは DYA Studio と同じ Runtime Combo モジュールを両 central で使う。設定は本体のフラッシュに保存し、対象レイヤーにはレイヤー ID を保持する。発動時の動作は Studio RPC が公開する既存の Behavior から選べる。
+コンボは DYA Studio と同じ Runtime Combo モジュールを両 central で使う。設定は本体のフラッシュに保存し、対象レイヤーはモジュールがレイヤーの並び順で判定するため、レイヤーを並べ替えたときはコンボの対象レイヤーを選び直す。発動時の動作は Studio RPC が公開する既存の Behavior から選べる。
 [Runtime Combo モジュール](https://github.com/cormoran/zmk-feature-runtime-combo) · [Rokibo Studio のコンボ操作](https://github.com/ihiroky/rokibo-studio#マクロとコンボ)
 
 ### キー動作
@@ -139,19 +139,21 @@ ZMK の Hold-Tap、Mod-Morph、Tap Dance のテストを compatible だけ替え
 
 キーマップでは、編集したい定義の compatible をモジュールのものに替える。
 `&mt` と `&lt` は、モジュールの `behaviors/runtime_mt_lt.dtsi` を読み込んで載せ替える。
-設定は Devicetree の各インスタンスにつき1件の Custom Settings に保存し、保存値が空のときは Devicetree の定義を使う。
-RPC は Behavior のローカル ID で対象を指定し、Studio はこの ID でキーマップの Behavior と対応付ける。
+Hold-Tap の設定は Devicetree の各インスタンスにつき1件の Custom Settings に保存し、保存値が空のときは Devicetree の定義を使う。
+Tap Dance と Mod-Morph は、モジュールの `behaviors/runtime_definitions.dtsi` が用意する `&ctd <ID>` と `&cmm <ID>` で呼び出す。定義は ID ごとの Custom Settings だけに保存し、Devicetree には書かない。定義のない ID を割り当てたキーは何もしない。
+RPC は Behavior のローカル ID と定義の ID で対象を指定し、Studio はこの組み合わせでキーマップの割り当てと対応付ける。
 
 | 種類 | 実行時に変更できる項目 |
 | --- | --- |
 | Hold-Tap | 判定方式、判定時間、連続タップの猶予、直前の入力による長押しの無効化、retro-tap、判定中の押下、他キーを離すまでの判定の遅延、長押しとタップの Behavior。 |
 | Mod-Morph | 通常時と条件成立時の動作、条件となる修飾キー、条件成立後も送る修飾キー。 |
-| Tap Dance | 判定時間、タップ回数ごとの動作。回数は Devicetree で確保した数（最大5）まで。 |
+| Tap Dance | 判定時間、タップ回数ごとの動作。回数は最大5まで。 |
 
 `&mt` と `&lt` は `fixed-bindings` を指定し、長押しとタップの Behavior を固定して判定ルールだけを変更できる。
-実行時には Behavior を新しく生成できないため、キーマップに予備の定義を Hold-Tap、Mod-Morph、Tap Dance について8件ずつ置いた。
+Tap Dance と Mod-Morph は、それぞれ16件まで Studio から作成、削除できる。
+Hold-Tap は2つの引数を長押しとタップに使い、定義の ID を渡せないため、キーマップに予備の定義を8件置いた。1つの定義を引数の異なる複数のキーで使い回せる。
 `&mt` と `&lt` は動作を変更できないため、空き枠に数えない。
-キー動作の画面の「追加」は、予備の定義の空き枠に中身と名前を設定する。
+キー動作の画面の「追加」は、空いている ID か、予備の Hold-Tap に中身と名前を設定する。どこかに割り当てたままの ID は、新しい定義に使わない。
 名前は Behavior ごとに別の設定として保存し、Rokibo Studio はキーマップ、コンボ、キー動作の画面で Devicetree の `display-name` の代わりに表示する。
 キーマップ、コンボ、マクロのどれからも参照されず、ルールも名前も保存していない定義は表示しない。
 キーマップの選択肢からは、このうち動作を変更できる空き枠だけを隠し、Mod-Tap と Layer-Tap は常に表示する。
