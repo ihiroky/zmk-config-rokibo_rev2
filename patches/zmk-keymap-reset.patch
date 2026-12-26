@@ -1,0 +1,64 @@
+diff --git a/app/src/keymap.c b/app/src/keymap.c
+index c67dbdff..ec85daaa 100644
+--- a/app/src/keymap.c
++++ b/app/src/keymap.c
+@@ -87,6 +87,10 @@ KEYMAP_VAR(zmk_stock_keymap, const, 0)
+ static char zmk_keymap_layer_names[ZMK_KEYMAP_LAYERS_LEN][CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN] = {
+     ZMK_KEYMAP_LAYERS_FOREACH_SEP(LAYER_NAME, (, ))};
+ 
++static const char zmk_stock_layer_names[ZMK_KEYMAP_LAYERS_LEN]
++                                       [CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN] = {
++                                           ZMK_KEYMAP_LAYERS_FOREACH_SEP(LAYER_NAME, (, ))};
++
+ static uint32_t changed_layer_names = 0;
+ 
+ #else
+@@ -708,6 +712,12 @@ static int keymap_track_changed_bindings(const char *key, size_t len, settings_r
+             return -EINVAL;
+         }
+ 
++        if (layer >= ZMK_KEYMAP_LAYERS_LEN || key_position >= ZMK_KEYMAP_LEN) {
++            /* Return 0, as an error would stop loading the remaining records. */
++            LOG_WRN("Ignoring out of range binding %d on layer %d", key_position, layer);
++            return 0;
++        }
++
+         WRITE_BIT((*state)[layer][key_position / 8], key_position % 8, 1);
+     }
+     return 0;
+@@ -716,7 +726,7 @@ static int keymap_track_changed_bindings(const char *key, size_t len, settings_r
+ int zmk_keymap_reset_settings(void) {
+     settings_delete(LAYER_ORDER_SETTINGS_KEY);
+ 
+-    uint8_t zmk_keymap_layer_changes[ZMK_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
++    uint8_t zmk_keymap_layer_changes[ZMK_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE] = {0};
+ 
+     settings_load_subtree_direct("keymap", keymap_track_changed_bindings,
+                                  &zmk_keymap_layer_changes);
+@@ -729,11 +739,8 @@ int zmk_keymap_reset_settings(void) {
+         uint8_t *changes = zmk_keymap_layer_changes[l];
+ 
+         for (int k = 0; k < ZMK_KEYMAP_LEN; k++) {
+-            if (memcmp(&zmk_keymap[l][k], &zmk_stock_keymap[l][k],
+-                       sizeof(struct zmk_behavior_binding_setting)) == 0) {
+-                continue;
+-            }
+-
++            /* Also delete records that match the stock keymap, or they would
++             * override a later firmware's defaults. */
+             if (changes[k / 8] & BIT(k % 8)) {
+                 LOG_WRN("CLEAR %d on %d layer", k, l);
+                 char setting_name[20];
+@@ -747,6 +754,12 @@ int zmk_keymap_reset_settings(void) {
+ 
+     reload_from_stock_keymap();
+ 
++    memcpy(zmk_keymap_layer_names, zmk_stock_layer_names, sizeof(zmk_keymap_layer_names));
++
++    /* Drop unsaved edits, or the next save would write the stock values back as records. */
++    memset(zmk_keymap_layer_pending_changes, 0, sizeof(zmk_keymap_layer_pending_changes));
++    changed_layer_names = 0;
++
+     return 0;
+ }
+ 
