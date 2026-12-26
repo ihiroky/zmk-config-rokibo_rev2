@@ -1,0 +1,72 @@
+/ {
+    behaviors {
+        // Spare hold-taps, &rht1 to &rht8, edited by Rokibo Studio's key behaviors menu. Tap dances
+        // (&rtd <ID>) and mod-morphs (&rmm <ID>) need no spares; Rokibo Studio creates them.
+        // Keep node names within 17 characters: the settings key has a 63 character limit, and one
+        // key over it makes the whole Studio settings reset fail.
+        rht1: rt_hold_tap_1 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 1";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+        rht2: rt_hold_tap_2 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 2";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+        rht3: rt_hold_tap_3 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 3";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+        rht4: rt_hold_tap_4 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 4";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+        rht5: rt_hold_tap_5 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 5";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+        rht6: rt_hold_tap_6 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 6";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+        rht7: rt_hold_tap_7 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 7";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+        rht8: rt_hold_tap_8 {
+            compatible = "zmk,behavior-runtime-hold-tap";
+            #binding-cells = <2>;
+            display-name = "Runtime Hold-Tap 8";
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&kp>, <&kp>;
+        };
+    };
+};
