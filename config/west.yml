@@ -55,7 +55,7 @@ manifest:
       revision: f6daa859a1f5b42cbc2d8cad2c49c4e8939c6719 # main
     - name: zmk-module-runtime-behaviors
       remote: ihiroky
-      revision: b55e80fd2ab7e9630731e1e1c6a379b9f73e50a8 # main
+      revision: 095f4f5db90499ecbef9467160be5f992e6e897d # feat/definition-ids
     - name: zmk-rgbled-widget
       remote: caksoylar
       revision: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b # main
