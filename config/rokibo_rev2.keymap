@@ -6,7 +6,7 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <behaviors/rgbled_widget.dtsi>
 #include <dt-bindings/rokibo/display.h>
-#include "custom_hold_taps.dtsi"
+#include "runtime_hold_taps.dtsi"
 #include "keys_jp.h"
 
 &mt {

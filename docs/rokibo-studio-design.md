@@ -66,7 +66,7 @@ Rokibo の既定値は両方とも `hold-preferred`、判定時間と連続タ�
 
 たとえば通常は右クリック、左 Ctrl を押していれば進む（MB5）とする Mod-Morph は、一覧にそのとおりの文で表示できる。
 編集時は通常時の動作、条件となる修飾キー、条件成立時の動作を個別に指定する。
-[既存の Hold-Tap 設定](../config/rokibo_rev2.keymap) · [予備の定義](../config/custom_hold_taps.dtsi)
+[既存の Hold-Tap 設定](../config/rokibo_rev2.keymap) · [予備の定義](../config/runtime_hold_taps.dtsi)
 
 ## コンボと Behavior の参照
 
@@ -140,7 +140,7 @@ ZMK の Hold-Tap、Mod-Morph、Tap Dance のテストを compatible だけ替え
 キーマップでは、編集したい定義の compatible をモジュールのものに替える。
 `&mt` と `&lt` は、モジュールの `behaviors/runtime_mt_lt.dtsi` を読み込んで載せ替える。
 Hold-Tap の設定は Devicetree の各インスタンスにつき1件の Custom Settings に保存し、保存値が空のときは Devicetree の定義を使う。
-Tap Dance と Mod-Morph は、モジュールの `behaviors/runtime_definitions.dtsi` が用意する `&ctd <ID>` と `&cmm <ID>` で呼び出す。定義は ID ごとの Custom Settings だけに保存し、Devicetree には書かない。定義のない ID を割り当てたキーは何もしない。
+Tap Dance と Mod-Morph は、モジュールの `behaviors/runtime_definitions.dtsi` が用意する `&rtd <ID>` と `&rmm <ID>` で呼び出す。定義は ID ごとの Custom Settings だけに保存し、Devicetree には書かない。定義のない ID を割り当てたキーは何もしない。
 RPC は Behavior のローカル ID と定義の ID で対象を指定し、Studio はこの組み合わせでキーマップの割り当てと対応付ける。
 
 | 種類 | 実行時に変更できる項目 |
@@ -151,7 +151,7 @@ RPC は Behavior のローカル ID と定義の ID で対象を指定し、Stud
 
 `&mt` と `&lt` は `fixed-bindings` を指定し、長押しとタップの Behavior を固定して判定ルールだけを変更できる。
 Tap Dance と Mod-Morph は、それぞれ16件まで Studio から作成、削除できる。
-Hold-Tap は2つの引数を長押しとタップに使い、定義の ID を渡せないため、予備の定義 `&cht1`〜`&cht8` を `config/custom_hold_taps.dtsi` に置いた。1つの定義を引数の異なる複数のキーで使い回せる。
+Hold-Tap は2つの引数を長押しとタップに使い、定義の ID を渡せないため、予備の定義 `&rht1`〜`&rht8` を `config/runtime_hold_taps.dtsi` に置いた。1つの定義を引数の異なる複数のキーで使い回せる。
 `&mt` と `&lt` は動作を変更できないため、空き枠に数えない。
 キー動作の画面の「追加」は、空いている ID か、予備の Hold-Tap に中身と名前を設定する。どこかに割り当てたままの ID は、新しい定義に使わない。
 名前は Behavior ごとに別の設定として保存し、Rokibo Studio はキーマップ、コンボ、キー動作の画面で Devicetree の `display-name` の代わりに表示する。
@@ -159,7 +159,7 @@ Hold-Tap は2つの引数を長押しとタップに使い、定義の ID を渡
 キーマップの選択肢からは、このうち動作を変更できる空き枠だけを隠し、Mod-Tap と Layer-Tap は常に表示する。
 参照の一部を読めなかったときは、すべての定義を表示する。
 再帰的な呼び出しを防ぐため、実行時に変更する Behavior の動作には、ほかの実行時変更の対象を指定できない。
-[予備の定義](../config/custom_hold_taps.dtsi)
+[予備の定義](../config/runtime_hold_taps.dtsi)
 
 Macro は「マクロとコンボ」の画面で、既存の Runtime Macro モジュールの RPC により作成、編集、削除する。
 キーマップとコンボからは `&rmacro` とスロット番号で呼び出す。
