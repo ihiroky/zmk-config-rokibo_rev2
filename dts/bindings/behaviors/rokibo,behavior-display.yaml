@@ -1,0 +1,5 @@
+description: Controls the IPS display on the Rokibo dongle
+
+compatible: "rokibo,behavior-display"
+
+include: one_param.yaml

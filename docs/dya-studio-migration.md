@@ -68,7 +68,7 @@
 
 ### ローカルビルド
 
-リポジトリのルートで次を実行する。GitHub Actions と同じコンテナとスクリプトで `build.yaml` の5ターゲットをビルドする。依存リポジトリは `.zmk/dya-studio/`、UF2 は `build/dya-studio/firmware/` に出力する。
+リポジトリのルートで次を実行する。GitHub Actions と同じコンテナとスクリプトで `build.yaml` の全ターゲットをビルドする。依存リポジトリは `.zmk/dya-studio/`、UF2 は `build/dya-studio/firmware/` に出力する。
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" \

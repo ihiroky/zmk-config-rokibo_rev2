@@ -1,0 +1,2 @@
+config SHIELD_ROKIBO_REV2_XIAO_IPS
+    def_bool $(shields_list_contains,rokibo_rev2_xiao_ips)

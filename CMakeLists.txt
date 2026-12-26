@@ -2,4 +2,19 @@ if(CONFIG_SHIELD_ROKIBO_REV2_DONGLE)
   zephyr_library()
   zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/include)
   zephyr_library_sources(src/dongle_battery_hid.c src/dongle_usb_preference.c)
+  zephyr_library_sources_ifdef(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS
+    src/dongle_board_sensors.c
+    src/dongle_display.c
+    src/dongle_key_display.c
+    src/dongle_logo.c
+  )
+endif()
+
+if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS OR CONFIG_SHIELD_ROKIBO_REV2_TRACKBALL_SPLIT)
+  target_sources(app PRIVATE src/display_sensor_settings.c)
+endif()
+
+if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_DISPLAY_ENABLED AND (NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+  zephyr_include_directories(include)
+  target_sources(app PRIVATE src/behavior_display.c)
 endif()

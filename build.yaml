@@ -15,5 +15,9 @@ include:
     snippet: rokibo-studio-usb
     artifact-name: rokibo_rev2-dongle
   - board: xiao_ble//zmk
+    shield: rokibo_rev2_dongle rgbled_adapter rokibo_rev2_xiao_ips
+    snippet: rokibo-studio-usb
+    artifact-name: rokibo_rev2-dongle-plus-ips
+  - board: xiao_ble//zmk
     shield: settings_reset
     artifact-name: rokibo_rev2-reset

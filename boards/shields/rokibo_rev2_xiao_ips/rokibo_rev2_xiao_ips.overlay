@@ -1,0 +1,131 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+    chosen {
+        zephyr,display = &rokibo_lcd;
+    };
+
+    lcd_backlight {
+        compatible = "pwm-leds";
+
+        rokibo_lcd_backlight: backlight {
+            pwms = <&pwm1 0 PWM_USEC(1000) PWM_POLARITY_NORMAL>;
+        };
+    };
+
+    rokibo_display_keys: display_keys {
+        compatible = "gpio-keys";
+
+        key1 {
+            gpios = <&xiao_d 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+            zephyr,code = <INPUT_KEY_1>;
+        };
+
+        key2 {
+            gpios = <&xiao_d 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+            zephyr,code = <INPUT_KEY_2>;
+        };
+    };
+
+    lcd_dbi {
+        compatible = "zephyr,mipi-dbi-spi";
+        spi-dev = <&xiao_spi>;
+        dc-gpios = <&xiao_d 3 GPIO_ACTIVE_HIGH>;
+        /* The LCD schematic's D17 is pad 21 (P1.03) on the Plus schematic. */
+        reset-gpios = <&gpio1 3 GPIO_ACTIVE_LOW>;
+        write-only;
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        /* Zephyr's seeed_xiao_display_0_96 panel settings, turned to landscape by MADCTL (MY|MV). */
+        rokibo_lcd: display@0 {
+            compatible = "sitronix,st7735r";
+            reg = <0>;
+            mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
+            mipi-max-frequency = <8000000>;
+            width = <160>;
+            height = <80>;
+            x-offset = <0>;
+            y-offset = <24>;
+            madctl = <0xa8>;
+            colmod = <0x05>;
+            frmctr1 = [01 2c 2d];
+            frmctr2 = [01 2c 2d];
+            frmctr3 = [01 2c 2d 01 2c 2d];
+            invctr = <0x07>;
+            pwctr1 = [a2 02 84];
+            pwctr2 = [c5];
+            pwctr3 = [0a 00];
+            pwctr4 = [8a 2a];
+            pwctr5 = [8a ee];
+            vmctr1 = <0x0e>;
+            gamctrp1 = [02 1c 07 12 37 32 29 2d 29 25 2b 39 00 01 03 10];
+            gamctrn1 = [03 1d 07 06 2e 2c 29 2d 2e 2e 37 3f 00 00 02 10];
+            caset = [00 00 00 9f];
+            raset = [00 18 00 67];
+        };
+    };
+};
+
+&xiao_spi {
+    status = "okay";
+    cs-gpios = <&xiao_d 2 GPIO_ACTIVE_LOW>;
+};
+
+&xiao_i2c {
+    status = "okay";
+};
+
+&pinctrl {
+    rokibo_backlight_default: rokibo_backlight_default {
+        group1 {
+            psels = <NRF_PSEL(PWM_OUT0, 1, 5)>;
+        };
+    };
+
+    rokibo_backlight_sleep: rokibo_backlight_sleep {
+        group1 {
+            psels = <NRF_PSEL(PWM_OUT0, 1, 5)>;
+            low-power-enable;
+        };
+    };
+
+    rokibo_pdm_default: rokibo_pdm_default {
+        group1 {
+            psels = <NRF_PSEL(PDM_CLK, 0, 2)>, <NRF_PSEL(PDM_DIN, 0, 3)>;
+        };
+    };
+
+    rokibo_pdm_sleep: rokibo_pdm_sleep {
+        group1 {
+            psels = <NRF_PSEL(PDM_CLK, 0, 2)>, <NRF_PSEL(PDM_DIN, 0, 3)>;
+            low-power-enable;
+        };
+    };
+};
+
+&pwm1 {
+    status = "okay";
+    pinctrl-0 = <&rokibo_backlight_default>;
+    pinctrl-1 = <&rokibo_backlight_sleep>;
+    pinctrl-names = "default", "sleep";
+};
+
+/* The base board's PWM LED uses P0.17, which is the Plus charge-status pin. */
+&{/pwmleds} {
+    status = "disabled";
+};
+
+&pwm0 {
+    status = "disabled";
+};
+
+&pdm0 {
+    status = "okay";
+    pinctrl-0 = <&rokibo_pdm_default>;
+    pinctrl-1 = <&rokibo_pdm_sleep>;
+    pinctrl-names = "default", "sleep";
+};

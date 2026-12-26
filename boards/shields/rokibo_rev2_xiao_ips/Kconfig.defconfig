@@ -1,0 +1,34 @@
+if SHIELD_ROKIBO_REV2_XIAO_IPS
+
+config ROKIBO_DISPLAY_AUTO_OFF_SECONDS
+    int "Seconds without input before the display turns off"
+    range 0 86400
+    default 15
+    help
+      Turning the panel off avoids burn-in. 0 keeps the display on.
+
+config ROKIBO_DISPLAY_LOGO_MS
+    int "Milliseconds to show the logo at startup"
+    range 0 60000
+    default 3000
+    help
+      0 starts with the status page.
+
+config ROKIBO_DISPLAY_BATTERY_LOW
+    int "Lowest battery percentage shown in yellow"
+    range 1 100
+    default 20
+    help
+      Levels below this are shown in red.
+
+config ROKIBO_DISPLAY_BATTERY_GOOD
+    int "Lowest battery percentage shown in green"
+    range ROKIBO_DISPLAY_BATTERY_LOW 100
+    default 50
+
+config ROKIBO_DISPLAY_DEFAULT_LAYOUT_US
+    bool "Show keys in the US layout until another layout is chosen"
+    help
+      Applies until the layout is switched with KEY1, which saves the choice.
+
+endif # SHIELD_ROKIBO_REV2_XIAO_IPS
