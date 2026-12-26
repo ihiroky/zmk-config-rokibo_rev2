@@ -18,3 +18,7 @@ if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_DISPLAY_ENABLED AND (NOT CONFIG_ZMK_SPLIT OR CO
   zephyr_include_directories(include)
   target_sources(app PRIVATE src/behavior_display.c)
 endif()
+
+if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS)
+  target_sources(app PRIVATE src/dongle_display_settings.c)
+endif()
