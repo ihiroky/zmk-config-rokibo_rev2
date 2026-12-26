@@ -114,8 +114,9 @@ static atomic_t layout_presses;
 static atomic_t backlight_presses;
 static atomic_t brightness_presses;
 static bool backlight_on = true;
-/* Set while the user has turned the display off. Typing only ends an automatic turn-off. */
-static bool kept_off;
+/* The user's saved choice. While off, the display only lights for the logo at startup and for a
+ * while after a page or brightness control, and typing does not light it or keep it lit. */
+static bool switched_on = true;
 static atomic_t activity;
 static int64_t last_activity;
 K_MSGQ_DEFINE(display_commands, sizeof(uint32_t), 8, 4);
@@ -123,7 +124,8 @@ static const uint8_t brightness_levels[] = {100, 75, 50, 25};
 static uint8_t brightness_index;
 
 static int backlight_load(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
-    if (strcmp(name, "step") != 0) {
+    const bool is_step = strcmp(name, "step") == 0;
+    if (!is_step && strcmp(name, "on") != 0) {
         return -ENOENT;
     }
     uint8_t stored;
@@ -134,7 +136,12 @@ static int backlight_load(const char *name, size_t len, settings_read_cb read_cb
     if (bytes < 0) {
         return bytes;
     }
-    if (bytes == sizeof(stored) && stored < ARRAY_SIZE(brightness_levels)) {
+    if (bytes != sizeof(stored)) {
+        return 0;
+    }
+    if (!is_step) {
+        switched_on = stored != 0;
+    } else if (stored < ARRAY_SIZE(brightness_levels)) {
         brightness_index = stored;
     }
     return 0;
@@ -210,6 +217,20 @@ static void set_lit(bool lit) {
     }
     if (!backlight_on) {
         display_blanking_on(panel);
+    }
+}
+
+/* Turns the display on or off at the user's request and remembers the choice. */
+static void switch_display(bool on) {
+    set_lit(on);
+    if (on == switched_on) {
+        return;
+    }
+    switched_on = on;
+    uint8_t stored = on;
+    int err = settings_save_one("rokibo_backlight/on", &stored, sizeof(stored));
+    if (err) {
+        LOG_WRN("Unable to save display state: %d", err);
     }
 }
 
@@ -618,29 +639,32 @@ static void update_screen(lv_timer_t *timer) {
         show_page(PAGE_STATUS);
         page_pressed = false;
         last_activity = now;
+        if (!switched_on && !button_pressed) {
+            set_lit(false);
+        }
     }
 
     if (button_pressed) {
         last_activity = now;
     }
-    if (atomic_set(&activity, 0)) {
+    if (atomic_set(&activity, 0) && switched_on) {
         last_activity = now;
-        if (!kept_off) {
-            set_lit(true);
-        }
+        set_lit(true);
     }
 
     enum display_page next_page = current_page;
     uint32_t command;
     while (k_msgq_get(&display_commands, &command, K_NO_WAIT) == 0) {
-        bool light = true;
         switch (command) {
         case IPS_TOG:
             /* The key itself may have just ended an automatic turn-off. */
-            light = !was_lit;
+            switch_display(!was_lit);
+            break;
+        case IPS_ON:
+            switch_display(true);
             break;
         case IPS_OFF:
-            light = false;
+            switch_display(false);
             break;
         case IPS_NEXT:
         case IPS_PREV:
@@ -668,13 +692,14 @@ static void update_screen(lv_timer_t *timer) {
             break;
         }
         last_activity = now;
-        kept_off = !light;
-        set_lit(light);
+        /* The other commands light the display without changing the user's choice. */
+        if (command != IPS_TOG && command != IPS_ON && command != IPS_OFF) {
+            set_lit(true);
+        }
     }
 
     if (brightness_steps) {
         uint8_t step = (brightness_index + brightness_steps) % ARRAY_SIZE(brightness_levels);
-        kept_off = false;
         set_lit(true);
         if (backlight_set(brightness_levels[step]) == 0) {
             brightness_index = step;
@@ -689,9 +714,10 @@ static void update_screen(lv_timer_t *timer) {
             lv_obj_move_foreground(brightness_notice);
             lv_obj_remove_flag(brightness_notice, LV_OBJ_FLAG_HIDDEN);
         }
-    } else if (backlight_pressed || ((page_pressed || layout_pressed) && !was_lit)) {
-        kept_off = was_lit;
-        set_lit(!was_lit);
+    } else if (backlight_pressed) {
+        switch_display(!was_lit);
+    } else if (page_pressed || layout_pressed) {
+        set_lit(true);
     }
     if (AUTO_OFF_MS > 0 && now - last_activity >= AUTO_OFF_MS) {
         set_lit(false);
