@@ -50,6 +50,7 @@
         fzf: fzf_node {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
+            display-name = "$(fzf)";
             bindings = <&kp JP_DOLLAR>, <&kp JP_LPAREN>, <&kp F>, <&kp Z>, <&kt F>, <&kp JP_RPAREN>;
             tap-ms = <10>;
         };
