@@ -184,6 +184,49 @@ MADCTL の MY と MV で横向きにし、表示オフセットは x=0、y=24 �
 Seeed の Arduino 例は RESET を `38` と指定しています。
 この構成では LCD 基板のパッド21と Plus 基板のパッド21を照合し、P1.03 を指定しています。 [LCD 基板の回路図](https://files.seeedstudio.com/wiki/Display_Gadgets/resources/schematic/XIAO%200.96%27%27%20IPS%20Display%20%28nRF52840%29%20Schematic.pdf#page=4) [Plus 基板の回路図（ZIP）](https://files.seeedstudio.com/wiki/XIAO-BLE/Seeed_Studio_XIAO_nRF52840_Plus_SCH_PCB_v1.1.zip)
 
+## コードの構成
+
+`src/ips/` は液晶基板の制御と共通の画面部品、`src/dongle_ui/` は Rokibo 固有の画面です。
+
+| ファイル | 役割 |
+| --- | --- |
+| [`ips/display.h`](../src/ips/display.h) | ボタン、自動消灯、画面の切り替え。表示する画面は `ips_ui` で受け取る。 |
+| [`ips/behavior.c`](../src/ips/behavior.c) | `&ips` ビヘイビア。画面のないファームウェアにも入る。 |
+| [`ips/backlight.h`](../src/ips/backlight.h) | 点灯、消灯、明るさと、その保存。 |
+| [`ips/metrics.h`](../src/ips/metrics.h) | 項目名と値を並べる画面。 |
+| [`ips/split_link.h`](../src/ips/split_link.h) | 左右の接続状態、電池残量、RSSI、切断回数。 |
+| [`ips/board_sensors.h`](../src/ips/board_sensors.h)、[`ips/sensor_page.h`](../src/ips/sensor_page.h) | 液晶基板の IMU とマイク、その画面。 |
+| [`dongle_ui/ui.c`](../src/dongle_ui/ui.c) | 画面の一覧と順番、起動ロゴ。 |
+| [`dongle_ui/status_page.c`](../src/dongle_ui/status_page.c)、[`dongle_ui/trackball_page.c`](../src/dongle_ui/trackball_page.c) | 通常画面と `TRACKBALL` 画面。 |
+| [`dongle_ui/key_display.h`](../src/dongle_ui/key_display.h)、[`dongle_ui/motion.h`](../src/dongle_ui/motion.h) | 押したキーの文字と、トラックボールの移動量。 |
+| [`dongle_ui/settings.h`](../src/dongle_ui/settings.h) | Studio で変更できる画面の設定。 |
+
+### 項目を追加する
+
+`TRACKBALL` 画面の項目は、[`dongle_ui/trackball_page.c`](../src/dongle_ui/trackball_page.c) の `metrics` で決めています。
+値を文字列にする関数を書き、この配列に加えます。
+関数が `false` を返すと `--` と表示します。
+
+```c
+static bool read_uptime(char *text, size_t size, const void *data) {
+    snprintk(text, size, "%u s", k_uptime_get_32() / 1000);
+    return true;
+}
+
+{.title = "Up", .read = read_uptime},
+```
+
+1画面は4行で、1行に2項目が入ります。`.wide = true` の項目は1行を使います。
+入りきらない項目は表示せず、ログに警告を出します。
+現在の `TRACKBALL` 画面は4行とも埋まっているため、項目を増やすときは既存の項目と入れ替えるか、画面を追加します。
+
+### 画面を追加する
+
+[`dongle_ui/ui.c`](../src/dongle_ui/ui.c) の `pages` に加えます。
+KEY1 で切り替える画面は `IPS_LOGO` より前に置きます。
+画面を直接開く `IPS_*` の番号は、[`display.h`](../include/dt-bindings/rokibo/display.h) に未使用の値で追加し、Studio で選べるよう [`ips/behavior.c`](../src/ips/behavior.c) の `commands` にも加えます。
+既存の番号は Studio で保存したキーマップに残っているため、変更しません。
+
 ## 実機での確認項目
 
 - USB 接続後に画面が点灯し、文字の向き、色、画面端の欠けを確認できる。

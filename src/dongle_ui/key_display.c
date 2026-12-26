@@ -6,8 +6,8 @@
 #include <zmk/events/keycode_state_changed.h>
 #include <zmk/hid.h>
 
-#include "dongle_display_settings.h"
-#include "dongle_key_display.h"
+#include "settings.h"
+#include "key_display.h"
 
 #define KEY_LINGER_MS 700
 #define SHIFT_MASK (MOD_LSFT | MOD_RSFT)

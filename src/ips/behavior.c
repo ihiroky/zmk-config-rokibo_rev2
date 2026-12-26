@@ -6,7 +6,7 @@
 
 #include <dt-bindings/rokibo/display.h>
 
-#include "dongle_display.h"
+#include "command.h"
 
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 
@@ -39,7 +39,7 @@ static int on_pressed(struct zmk_behavior_binding *binding,
                       struct zmk_behavior_binding_event event) {
     /* The keymap is shared, so centrals without the display accept the key and do nothing. */
     if (IS_ENABLED(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS)) {
-        dongle_display_command(binding->param1);
+        ips_command(binding->param1);
     }
     return ZMK_BEHAVIOR_OPAQUE;
 }

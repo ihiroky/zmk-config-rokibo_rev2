@@ -3,10 +3,19 @@ if(CONFIG_SHIELD_ROKIBO_REV2_DONGLE)
   zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/include)
   zephyr_library_sources(src/dongle_battery_hid.c src/dongle_usb_preference.c)
   zephyr_library_sources_ifdef(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS
-    src/dongle_board_sensors.c
-    src/dongle_display.c
-    src/dongle_key_display.c
-    src/dongle_logo.c
+    src/dongle_ui/ui.c
+    src/dongle_ui/key_display.c
+    src/dongle_ui/logo.c
+    src/dongle_ui/motion.c
+    src/dongle_ui/status_page.c
+    src/dongle_ui/trackball_page.c
+    src/ips/backlight.c
+    src/ips/board_sensors.c
+    src/ips/display.c
+    src/ips/metrics.c
+    src/ips/sensor_page.c
+    src/ips/split_link.c
+    src/ips/widgets.c
   )
 endif()
 
@@ -16,9 +25,9 @@ endif()
 
 if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_DISPLAY_ENABLED AND (NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
   zephyr_include_directories(include)
-  target_sources(app PRIVATE src/behavior_display.c)
+  target_sources(app PRIVATE src/ips/behavior.c)
 endif()
 
 if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS)
-  target_sources(app PRIVATE src/dongle_display_settings.c)
+  target_sources(app PRIVATE src/dongle_ui/settings.c)
 endif()
