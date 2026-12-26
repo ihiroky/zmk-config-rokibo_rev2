@@ -5,7 +5,8 @@ config ROKIBO_DISPLAY_AUTO_OFF_SECONDS
     range 0 86400
     default 15
     help
-      Turning the panel off avoids burn-in. 0 keeps the display on.
+      Turning the panel off avoids burn-in. 0 keeps the display on
+      until it is switched off with &ips IPS_TOG or KEY2.
 
 config ROKIBO_DISPLAY_LOGO_MS
     int "Milliseconds to show the logo at startup"
