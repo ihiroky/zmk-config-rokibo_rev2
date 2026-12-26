@@ -1,62 +1,18 @@
-#include <errno.h>
 #include <string.h>
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
-#include <zephyr/settings/settings.h>
 #include <zephyr/sys/printk.h>
 #include <zmk/events/keycode_state_changed.h>
 #include <zmk/hid.h>
 
+#include "dongle_display_settings.h"
 #include "dongle_key_display.h"
 
 #define KEY_LINGER_MS 700
 #define SHIFT_MASK (MOD_LSFT | MOD_RSFT)
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
-
-enum keyboard_layout {
-    KEYBOARD_LAYOUT_JIS = 0,
-    KEYBOARD_LAYOUT_US = 1,
-};
-
-static enum keyboard_layout keyboard_layout =
-    IS_ENABLED(CONFIG_ROKIBO_DISPLAY_DEFAULT_LAYOUT_US) ? KEYBOARD_LAYOUT_US : KEYBOARD_LAYOUT_JIS;
-
-static int load_layout(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
-    if (strcmp(name, "layout") != 0) {
-        return -ENOENT;
-    }
-    uint8_t stored;
-    if (len != sizeof(stored)) {
-        return -EINVAL;
-    }
-    ssize_t bytes = read_cb(cb_arg, &stored, sizeof(stored));
-    if (bytes < 0) {
-        return bytes;
-    }
-    if (bytes == sizeof(stored) &&
-        (stored == KEYBOARD_LAYOUT_JIS || stored == KEYBOARD_LAYOUT_US)) {
-        keyboard_layout = stored;
-    }
-    return 0;
-}
-
-SETTINGS_STATIC_HANDLER_DEFINE(rokibo_key_display, "rokibo_ips", NULL, load_layout, NULL, NULL);
-
-const char *dongle_key_display_layout_name(void) {
-    return keyboard_layout == KEYBOARD_LAYOUT_JIS ? "JIS" : "US";
-}
-
-void dongle_key_display_toggle_layout(void) {
-    keyboard_layout =
-        keyboard_layout == KEYBOARD_LAYOUT_JIS ? KEYBOARD_LAYOUT_US : KEYBOARD_LAYOUT_JIS;
-    uint8_t stored = keyboard_layout;
-    int err = settings_save_one("rokibo_ips/layout", &stored, sizeof(stored));
-    if (err) {
-        LOG_WRN("Unable to save key display layout: %d", err);
-    }
-}
 
 struct key_preview {
     uint32_t usage;
@@ -121,9 +77,7 @@ static const char *const keyboard_names[] = {
     [HID_USAGE_KEY_KEYBOARD_LANG2] = "Eisu",
 };
 
-static void keyboard_text(uint16_t code, bool shifted, enum keyboard_layout layout, char *text,
-                          size_t size) {
-    const bool jis = layout == KEYBOARD_LAYOUT_JIS;
+static void keyboard_text(uint16_t code, bool shifted, bool jis, char *text, size_t size) {
     const char *digits = shifted ? (jis ? "!\"#$%&'()0" : "!@#$%^&*()") : "1234567890";
     /* JIS symbol positions used by config/keys_jp.h. */
     static const char jis_symbols[][2] = {
@@ -237,8 +191,8 @@ void dongle_key_display_text(char *modifiers, size_t modifiers_size, char *key, 
     }
     if (ZMK_HID_USAGE_PAGE(shown.usage) == HID_USAGE_KEY) {
         uint8_t mods = held ? live_modifiers : shown.modifiers;
-        keyboard_text(ZMK_HID_USAGE_ID(shown.usage), mods & SHIFT_MASK, keyboard_layout, key,
-                      key_size);
+        keyboard_text(ZMK_HID_USAGE_ID(shown.usage), mods & SHIFT_MASK, !dongle_display_layout_us(),
+                      key, key_size);
     } else {
         consumer_text(ZMK_HID_USAGE_ID(shown.usage), key, key_size);
     }

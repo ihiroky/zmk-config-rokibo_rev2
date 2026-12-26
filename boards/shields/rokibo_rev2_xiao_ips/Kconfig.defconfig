@@ -1,5 +1,7 @@
 if SHIELD_ROKIBO_REV2_XIAO_IPS
 
+# Values saved from Rokibo Studio take precedence over these defaults.
+
 config ROKIBO_DISPLAY_AUTO_OFF_SECONDS
     int "Seconds without input before the display turns off"
     range 0 86400
@@ -30,6 +32,7 @@ config ROKIBO_DISPLAY_BATTERY_GOOD
 config ROKIBO_DISPLAY_DEFAULT_LAYOUT_US
     bool "Show keys in the US layout until another layout is chosen"
     help
-      Applies until the layout is switched with KEY1, which saves the choice.
+      Applies until the layout is switched with KEY1 or Rokibo Studio,
+      which save the choice.
 
 endif # SHIELD_ROKIBO_REV2_XIAO_IPS

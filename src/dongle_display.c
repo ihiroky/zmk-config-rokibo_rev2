@@ -32,6 +32,7 @@
 #include "display_sensor_settings.h"
 #include "dongle_board_sensors.h"
 #include "dongle_display.h"
+#include "dongle_display_settings.h"
 #include "dongle_key_display.h"
 
 #define SPLIT_SLOT_COUNT CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
@@ -39,7 +40,6 @@
 #define SENSOR_EXPIRY_MS 4000
 #define DISPLAY_KEY_HOLD_MS 700
 #define BRIGHTNESS_NOTICE_MS 1100
-#define AUTO_OFF_MS (CONFIG_ROKIBO_DISPLAY_AUTO_OFF_SECONDS * MSEC_PER_SEC)
 #define RSSI_REFRESH_MS 1000
 #define SIDE_QUERY_MS 2000
 #define SIDE_QUERY_LIMIT 5
@@ -88,6 +88,7 @@ struct half_row {
     lv_obj_t *drops;
     /* Last drawn values. Setting a style redraws the object even if it is unchanged. */
     int battery_shown;
+    uint32_t battery_color_shown;
     int rssi_shown;
 };
 static struct half_row half_rows[SPLIT_SLOT_COUNT];
@@ -439,19 +440,23 @@ static uint32_t connected_slots(void) {
 }
 
 static void show_battery(struct half_row *row, int level) {
-    if (row->battery_shown == level) {
+    /* The limits can change while the level stays the same. */
+    uint32_t shade = level == VALUE_UNKNOWN                   ? COLOR_HEADING
+                     : level >= dongle_display_battery_good() ? COLOR_GOOD
+                     : level >= dongle_display_battery_low()  ? COLOR_FAIR
+                                                              : COLOR_POOR;
+    if (row->battery_shown == level && row->battery_color_shown == shade) {
         return;
     }
     row->battery_shown = level;
+    row->battery_color_shown = shade;
+    lv_color_t color = lv_color_hex(shade);
     if (level == VALUE_UNKNOWN) {
         lv_bar_set_value(row->battery_bar, 0, LV_ANIM_OFF);
         lv_label_set_text(row->battery, "--");
-        lv_obj_set_style_text_color(row->battery, lv_color_hex(COLOR_HEADING), 0);
+        lv_obj_set_style_text_color(row->battery, color, 0);
         return;
     }
-    lv_color_t color = lv_color_hex(level >= CONFIG_ROKIBO_DISPLAY_BATTERY_GOOD  ? COLOR_GOOD
-                                    : level >= CONFIG_ROKIBO_DISPLAY_BATTERY_LOW ? COLOR_FAIR
-                                                                                 : COLOR_POOR);
     lv_bar_set_value(row->battery_bar, level, LV_ANIM_OFF);
     lv_obj_set_style_bg_color(row->battery_bar, color, LV_PART_INDICATOR);
     lv_label_set_text_fmt(row->battery, "%d%%", level);
@@ -587,7 +592,7 @@ static void update_status_page(void) {
     char modifiers[24];
     char key[16];
     dongle_key_display_text(modifiers, sizeof(modifiers), key, sizeof(key));
-    set_text(layout_label, dongle_key_display_layout_name());
+    set_text(layout_label, dongle_display_layout_us() ? "US" : "JIS");
     set_text(modifiers_label, modifiers);
     if (strcmp(lv_label_get_text(key_label), key) != 0) {
         size_t length = strlen(key);
@@ -811,7 +816,8 @@ static void update_screen(lv_timer_t *timer) {
     } else if (page_pressed || layout_pressed) {
         set_lit(true);
     }
-    if (AUTO_OFF_MS > 0 && now - last_activity >= AUTO_OFF_MS) {
+    const int32_t auto_off = dongle_display_auto_off_ms();
+    if (auto_off > 0 && now - last_activity >= auto_off) {
         set_lit(false);
     }
     if (!backlight_on || now >= brightness_notice_end) {
@@ -825,7 +831,7 @@ static void update_screen(lv_timer_t *timer) {
     }
 
     if (layout_pressed) {
-        dongle_key_display_toggle_layout();
+        dongle_display_toggle_layout();
         next_page = PAGE_STATUS;
     } else if (page_pressed && was_lit) {
         next_page = step_page(current_page, 1);
@@ -1124,9 +1130,10 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_center(brightness_notice);
     lv_obj_add_flag(brightness_notice, LV_OBJ_FLAG_HIDDEN);
 
-    splash_end = k_uptime_get() + CONFIG_ROKIBO_DISPLAY_LOGO_MS;
+    const int32_t logo_ms = dongle_display_logo_ms();
+    splash_end = k_uptime_get() + logo_ms;
     lv_timer_t *timer = lv_timer_create(update_screen, 100, NULL);
-    if (CONFIG_ROKIBO_DISPLAY_LOGO_MS == 0) {
+    if (logo_ms == 0) {
         /* Replace the logo before the first frame is drawn. */
         lv_timer_ready(timer);
     }

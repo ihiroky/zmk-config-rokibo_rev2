@@ -172,3 +172,50 @@ PMW3610 の診断から、右側のドライバーが変更後の値を使って
 
 ディープスリープからの再接続は未確認。
 ブラウザ版 DYA Studio の画面も未確認。
+
+## `main+dya` を継続する判断（2026-12-26）
+
+普段使うドングル構成と、サポートを続ける右側 central 構成の両方で、`cormoran/zmk` の `main+dya` を使い続ける。
+ドングルから右側の CPI などを読み書きするには、このフォークが持つ左右間の中継（`CONFIG_ZMK_SPLIT_RELAY_EVENT`）が必要になる。
+右側 central だけを本家へ移すと ZMK を2系統保守することになるため、両構成を同じ ZMK に揃える。
+
+### 本家 `main` での試作ビルド
+
+[zmk-feature-dya-studio](https://github.com/ihiroky/zmk-feature-dya-studio) は、本家 ZMK に DYA の拡張 Studio RPC を追加するモジュールである。
+ローカルの未コミット版を使い、本家 `main` の `603bc3c` の `app/` と組み合わせてビルドした。
+Zephyr、`zmk-studio-messages`、各モジュールは現行の `config/west.yml` の revision を使い、ZMK 本体へのパッチは当てていない。
+中継の設定は本家に存在しないため、全ターゲットの conf から除いた。
+
+| ターゲット | 結果 |
+| --- | --- |
+| 右側 central | 成功。現行の拡張 RPC 8種がすべて登録された |
+| 左側 | 成功 |
+| ドングル | 成功。現行の拡張 RPC 8種がすべて登録された |
+| 右側 peripheral | 失敗。`src/display_sensor_settings.c` が中継用の型を参照する |
+
+IPS 付きドングルのビルドと、実機での動作は未確認。
+`zmk-dya-studio-uart.patch` は本家にそのまま適用できるが、`zmk-dya-split-reconnect.patch` は `central.c` で衝突する。
+
+本家へ移すと、ドングル構成では次の機能を失う。
+
+- Studio からの右側センサーの CPI と休止設定の読み書き
+- 右側センサーの診断
+- IPS への右側センサー設定の表示
+
+### zmk-vial の検討
+
+[zmk-vial](https://github.com/falbatech/zmk-vial) の導入は見送る。
+`407a465` を現行構成に組み込んだ試作では、IPS の有無それぞれのドングル、右側 central、左側のビルドに成功した。
+実機と Vial アプリでの動作は未確認。
+
+- キーマップの保存先は ZMK Studio と共通だが、マクロ、コンボ、Tap Dance は現行のモジュールと重複する。
+- トラックボールの数値設定は Vial アプリに画面がなく、Rokibo Studio が引き続き必要になる。
+- ライセンスは GPL-3.0-or-later で、組み込んだ UF2 を配布する場合は対応するソースの提供が必要になる。
+- ドングルでは電池残量の HID と `HID_1` が衝突するため、試作では電池残量を `HID_2` へ移し、HID の数を3にした。
+
+### 今後の運用
+
+- ZMK とモジュールは SHA で固定し、必要な修正や機能があるときに更新する。更新時は両構成で再接続、スリープ復帰、CPI の変更を確認する。
+- Studio UART、Custom Settings、Runtime Combo のパッチは、上流への PR を検討して減らす。
+- `zmk-feature-dya-studio` は本家へ移る場合に備えて保管し、`main+dya` とは併用しない。両方が同じ Kconfig シンボルを定義するためである。
+- 本家 ZMK に左右間の汎用的な中継が入ったとき、または `main+dya` の更新停止で支障が出たときに、この判断を見直す。
