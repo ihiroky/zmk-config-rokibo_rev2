@@ -1,4 +1,4 @@
-# Rokibo Rev.2 の ZMK ファームウェア
+# Rokibo の ZMK ファームウェア
 
 rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにするドングル構成を、同じキーマップでビルドできます。
 **Central**は左右のキー位置をキーマップで解釈し、アクティブレイヤーを管理して、USBまたはBluetoothでホストにキーやポインターの入力を送ります。
@@ -7,6 +7,7 @@ rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにす
 ## 使い方
 
 組み立て済みの本体の使い方は、[スタートガイド](docs/user-guide.md)を参照してください。
+ドングルを使う場合は、[ドングルガイド（作成中）](docs/user-guide-dongle.md)も参照してください。
 
 ## 構成と書き込むUF2
 
