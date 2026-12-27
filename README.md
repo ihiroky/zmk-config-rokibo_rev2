@@ -4,10 +4,9 @@ rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにす
 **Central**は左右のキー位置をキーマップで解釈し、アクティブレイヤーを管理して、USBまたはBluetoothでホストにキーやポインターの入力を送ります。
 **Peripheral**はキー位置やセンサーの入力をBLEでcentralに送ります。
 
-## ビルドガイド
+## 使い方
 
-- [はんだ付けから始める](docs/build-guide-soldering.md)
-- [PCB実装済みの状態から組み立てる](docs/build-guide-pre-soldered.md)
+組み立て済みの本体の使い方は、[スタートガイド](docs/user-guide.md)を参照してください。
 
 ## 構成と書き込むUF2
 
