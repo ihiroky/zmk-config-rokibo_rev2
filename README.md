@@ -116,6 +116,6 @@ UF2を書き込むときは、USBでつないだ対象機器のリセットボ�
    ドングル構成ではドングルをホストのUSBポートに挿します。
    ドングルは起動時にUSB出力を優先します。USB HIDが使えないときは、接続済みのBLEホストに出力できます。
 4. 左右のキーとトラックボールの動作を確認します。
-   ホストとの接続にBluetoothを使う場合は、ホストに残っている古い`rokibo_rev2`の登録を削除してから、新しいcentralとペアリングします。
+   ホストとの接続にBluetoothを使う場合は、ホストに残っている古い`rokibo`（以前のファームウェアでは`rokibo_rev2`）の登録を削除してから、新しいcentralとペアリングします。
 
 書き込みとペアリングの詳細は[ZMK v0.3のドングル設定ガイド](https://v0-3-branch.zmk.dev/docs/development/hardware-integration/dongle)を参照してください。
