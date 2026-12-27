@@ -111,7 +111,7 @@
    ケーブルがケースに挟まっていないことを確認し、ねじを締めてキーキャップを取り付けます。
    電源を戻し、親指キーとボールが互いに干渉しないことを確認します。
 
-キーマップを変更するときは、centralをUSBで接続して[Rokibo Studio](https://ihiroky.github.io/rokibo-studio/)を開きます。
+キーマップを変更するときは、centralをUSBで接続し、[Studioのロックを解除](../README.md#studio-のロックを解除する)してから[Rokibo Studio](https://ihiroky.github.io/rokibo-studio/)を開きます。
 Studioの使い方と機能は[ファームウェアのREADME](../README.md)を参照してください。
 
 ## 症状別の確認
