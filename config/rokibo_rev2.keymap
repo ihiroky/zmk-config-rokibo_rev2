@@ -129,7 +129,7 @@
             display-name = "Scroll / Macro";
             bindings = <
 &trans  &trans  &trans  &trans  &trans          &trans         &trans             &trans           &trans         &trans
-&trans  &trans  &vtp VTP_SCROLL  &fzf    &trans          &kp LEFT_GUI   &kp LEFT_CONTROL   &kp LEFT_SHIFT   &kp LEFT_ALT   &trans
+&trans  &vtp VTP_ZOOM  &vtp VTP_SCROLL  &fzf    &trans          &kp LEFT_GUI   &kp LEFT_CONTROL   &kp LEFT_SHIFT   &kp LEFT_ALT   &trans
 &trans  &trans  &trans  &trans  &trans          &kp RIGHT_GUI  &kp RIGHT_CONTROL  &kp RIGHT_SHIFT  &kp RIGHT_ALT  &trans
 &trans  &trans  &trans  &trans  &trans  &trans  &trans         &trans                              &trans         &trans
             >;
