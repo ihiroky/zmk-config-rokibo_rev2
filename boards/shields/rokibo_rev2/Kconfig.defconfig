@@ -1,7 +1,7 @@
 if SHIELD_ROKIBO_REV2_RIGHT
 
 config ZMK_KEYBOARD_NAME
-    default "rokibo_rev2"
+    default "rokibo"
 
 config ZMK_SPLIT
     default y
@@ -14,7 +14,7 @@ endif # SHIELD_ROKIBO_REV2_RIGHT
 if SHIELD_ROKIBO_REV2_LEFT
 
 config ZMK_KEYBOARD_NAME
-    default "rokibo_rev2"
+    default "rokibo"
 
 config ZMK_SPLIT
     default y

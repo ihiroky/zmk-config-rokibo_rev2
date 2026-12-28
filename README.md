@@ -1,13 +1,13 @@
-# Rokibo Rev.2 の ZMK ファームウェア
+# Rokibo の ZMK ファームウェア
 
 rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにするドングル構成を、同じキーマップでビルドできます。
 **Central**は左右のキー位置をキーマップで解釈し、アクティブレイヤーを管理して、USBまたはBluetoothでホストにキーやポインターの入力を送ります。
 **Peripheral**はキー位置やセンサーの入力をBLEでcentralに送ります。
 
-## ビルドガイド
+## 使い方
 
-- [はんだ付けから始める](docs/build-guide-soldering.md)
-- [PCB実装済みの状態から組み立てる](docs/build-guide-pre-soldered.md)
+組み立て済みの本体の使い方は、[スタートガイド](docs/user-guide.md)を参照してください。
+ドングルを使う場合は、[ドングルガイド（作成中）](docs/user-guide-dongle.md)も参照してください。
 
 ## 構成と書き込むUF2
 
@@ -116,6 +116,6 @@ UF2を書き込むときは、USBでつないだ対象機器のリセットボ�
    ドングル構成ではドングルをホストのUSBポートに挿します。
    ドングルは起動時にUSB出力を優先します。USB HIDが使えないときは、接続済みのBLEホストに出力できます。
 4. 左右のキーとトラックボールの動作を確認します。
-   ホストとの接続にBluetoothを使う場合は、ホストに残っている古い`rokibo_rev2`の登録を削除してから、新しいcentralとペアリングします。
+   ホストとの接続にBluetoothを使う場合は、ホストに残っている古い`rokibo`（以前のファームウェアでは`rokibo_rev2`）の登録を削除してから、新しいcentralとペアリングします。
 
 書き込みとペアリングの詳細は[ZMK v0.3のドングル設定ガイド](https://v0-3-branch.zmk.dev/docs/development/hardware-integration/dongle)を参照してください。
