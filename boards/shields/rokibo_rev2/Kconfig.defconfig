@@ -9,6 +9,19 @@ config ZMK_SPLIT
 config ZMK_SPLIT_ROLE_CENTRAL
     default y
 
+# As the central, the right half is also a virtual touchpad over USB.
+if ZMK_USB
+
+# Keyboard and mouse, virtual touchpad.
+config USB_HID_DEVICE_COUNT
+    default 2
+
+# The touchpad report is 30 bytes.
+config HID_INTERRUPT_EP_MPS
+    default 64
+
+endif # ZMK_USB
+
 endif # SHIELD_ROKIBO_REV2_RIGHT
 
 if SHIELD_ROKIBO_REV2_LEFT

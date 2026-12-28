@@ -1,0 +1,17 @@
+// For the central that receives the ball motion. Set hid-index where this is included.
+#define ROKIBO_VIRTUAL_TOUCHPAD &virtual_touchpad
+
+/ {
+    // Scrolling, pinch zoom, three- and four-finger gestures on Windows while &vtp is held (see the keymap).
+    virtual_touchpad: virtual_touchpad_processor {
+        compatible = "ihiroky,input-processor-virtual-touchpad";
+        #input-processor-cells = <0>;
+        // One push of the ball moves the fingers 50 to 130 mm.
+        width = <20000>;
+        height = <16000>;
+        zoom-counts = <400>; // ball motion that doubles the zoom
+        swipe-scale-y-percent = <200>; // vertical three- and four-finger swipes
+        invert-x;
+        invert-y;
+    };
+};
