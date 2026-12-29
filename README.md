@@ -20,10 +20,37 @@ rightをcentralにする構成と、USBに挿したXIAO nRF52840をcentralにす
 
 GitHub Actionsは、[build.yaml](build.yaml)の6ターゲットをまとめてビルドします。
 表の5ファイルに加え、設定消去用の`rokibo_rev2-reset.uf2`が生成されます。
+配布版の6ファイルは、[GitHub Releases](https://github.com/ihiroky/zmk-config-rokibo_rev2/releases/latest)からダウンロードできます。
 すべてのターゲットは、Zephyr 4.1 の ZMK 用 XIAO BLE バリアント `xiao_ble//zmk` を使います。
 ローカルでも GitHub Actions と同じコンテナでビルドできます。 [ローカルビルド手順](docs/dya-studio-migration.md#ローカルビルド)
 
 Plus への移行手順と画面表示の読み方は、[0.96インチIPS付きドングル](docs/dongle-xiao-ips-display.md)を参照してください。
+
+## リリースする
+
+バージョンは`vMAJOR.MINOR.PATCH`の形で付け、最初のリリースは`v1.0.0`とします。
+上げる桁は、使っている人が更新するときの影響で決めます。
+
+| 桁 | 上げるとき |
+| --- | --- |
+| MAJOR | 設定の消去、左右とドングルの再ペアリング、PCのBluetooth登録のやり直しのどれかが必要になる |
+| MINOR | それらが不要で、機能の追加や既定の動作の変更がある |
+| PATCH | それらが不要で、不具合の修正だけを含む |
+
+1. リリースする`main`のコミットにタグを付けてpushします。
+
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+
+   GitHub Actionsが全ターゲットをビルドし、6ファイルを添付したReleaseを下書きで作ります。
+   タグを付けたコミットのメッセージに`[skip ci]`があると、タグをpushしてもビルドは始まりません。
+   その場合は`gh workflow run build.yml --ref v1.0.0`で開始します。
+2. [Releases](https://github.com/ihiroky/zmk-config-rokibo_rev2/releases)で下書きを開き、変更点と、設定の消去や再ペアリングの要否を記入します。
+   下書きの本文は[テンプレート](.github/release-notes-template.md)と、マージしたPRの一覧から作られます。
+3. 内容を確認して公開します。
+   公開するまで、下書きは一般の利用者には見えません。
 
 ## キーとトラックボールの処理
 

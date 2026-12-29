@@ -18,3 +18,31 @@ jobs:
           name: firmware
           path: build/dya-studio/firmware/*.uf2
           if-no-files-found: error
+
+  # Draft a release for version tags. Fill in the notes before publishing it.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: firmware
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            firmware/rokibo_rev2-right.uf2 \
+            firmware/rokibo_rev2-left.uf2 \
+            firmware/rokibo_rev2-right-peripheral.uf2 \
+            firmware/rokibo_rev2-dongle.uf2 \
+            firmware/rokibo_rev2-dongle-plus-ips.uf2 \
+            firmware/rokibo_rev2-reset.uf2 \
+            --draft --verify-tag --title "$TAG" \
+            --notes-file .github/release-notes-template.md --generate-notes
