@@ -1,4 +1,5 @@
 #include "rokibo_rev2.dtsi"
+#include "rokibo_rev2-virtual-touchpad.dtsi"
 
 #define ROKIBO_TRACKBALL_RUNTIME
 
@@ -16,6 +17,10 @@
         scroll-tick = <16>;
         invert-scroll-x;
     };
+};
+
+&virtual_touchpad {
+    hid-index = <2>; // HID_0 is the keyboard, HID_1 the battery report
 };
 
 &trackball_listener {

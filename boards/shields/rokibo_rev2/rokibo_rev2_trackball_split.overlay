@@ -1,7 +1,9 @@
 // Applied after rokibo_rev2_right to forward motion for processing on the dongle.
 #undef ROKIBO_TRACKBALL_RUNTIME
+#undef ROKIBO_VIRTUAL_TOUCHPAD
 
 /delete-node/ &trackball_motion;
+/delete-node/ &virtual_touchpad;
 
 &trackball_listener {
     status = "disabled";
