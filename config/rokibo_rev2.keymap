@@ -50,6 +50,20 @@
             #binding-cells = <1>;
             display-name = "Dongle Display";
         };
+        // &sys_reset and &bootloader restart the half with the key. These restart
+        // the central: the dongle, or the right half when used without one.
+        central_reset: central_reset {
+            compatible = "rokibo,behavior-central-reset";
+            #binding-cells = <0>;
+            display-name = "Central Reset";
+        };
+        central_bootloader: central_bootloader {
+            compatible = "rokibo,behavior-central-reset";
+            #binding-cells = <0>;
+            type = <RST_UF2>;
+            bootloader;
+            display-name = "Central Bootloader";
+        };
     };
     macros {
         fzf: fzf_node {
@@ -110,7 +124,7 @@
             bindings = <
 &bt BT_SEL 0   &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3   &bt BT_SEL 4           &ips IPS_LOGO  &ips IPS_STATUS  &ips IPS_BALL   &ips IPS_SENSOR  &ips IPS_BRI
 &bt BT_DISC 0  &bt BT_DISC 1   &bt BT_DISC 2   &bt BT_DISC 3  &bt BT_DISC 4          &ind_bat       &ips IPS_TOG     &trans          &trans           &trans
-&sys_reset     &bootloader     &studio_unlock  &trans         &trans                 &ind_con       &trans           &studio_unlock  &bootloader      &sys_reset
+&sys_reset     &bootloader     &studio_unlock  &central_reset &central_bootloader    &ind_con       &trans           &studio_unlock  &bootloader      &sys_reset
 &trans         &bt BT_CLR      &bt BT_CLR_ALL  &trans         &trans         &trans  &trans         &trans                           &trans           &trans
             >;
         };

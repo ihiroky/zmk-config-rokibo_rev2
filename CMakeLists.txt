@@ -29,6 +29,10 @@ if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_DISPLAY_ENABLED AND (NOT CONFIG_ZMK_SPLIT OR CO
   target_sources(app PRIVATE src/ips/behavior.c)
 endif()
 
+if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_CENTRAL_RESET_ENABLED AND (NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
+  target_sources(app PRIVATE src/behavior_central_reset.c)
+endif()
+
 if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS)
   target_sources(app PRIVATE src/dongle_ui/settings.c)
 endif()

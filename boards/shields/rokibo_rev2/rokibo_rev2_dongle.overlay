@@ -17,24 +17,6 @@
         scroll-tick = <16>;
         invert-scroll-x;
     };
-
-    combos {
-        compatible = "zmk,combos";
-
-        // On a key, &bootloader and &sys_reset restart the half with that key.
-        // A combo, even of a single key, runs on the central, which is the
-        // dongle here.
-        dongle_bootloader {
-            key-positions = <24>; // B, two below BT_SEL 4
-            layers = <4>; // SETTING
-            bindings = <&bootloader>;
-        };
-        dongle_reset {
-            key-positions = <23>; // V
-            layers = <4>; // SETTING
-            bindings = <&sys_reset>;
-        };
-    };
 };
 
 &virtual_touchpad {
