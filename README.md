@@ -97,8 +97,22 @@ Studio の操作がないまま10分経つか、出力先が USB から Bluetoot
 ## USB接続時に左右の電池残量を表示する
 
 [zmk-split-battery-tray](https://github.com/bogamie/zmk-split-battery-tray)を使うと、GNOMEのトップバーに左右の電池残量を表示できます。
-拡張とudevルールをインストールし、[構成表](#構成と書き込むuf2)にあるドングル用UF2を書き込んでUSBで接続します。
+拡張とudevルールをインストールし、`rokibo_rev2-dongle.uf2`を書き込んだドングルをUSBで接続します。
+ディスプレイ付きドングルでは、後述の設定を変えたビルドが必要です。
 左右の表示が逆の場合は、拡張の設定で `Swap left and right` を有効にします。
+
+左右の電池残量をPCに送るかどうかは、`CONFIG_ROKIBO_HOST_BATTERY_REPORT`で決まります。
+USBとBluetoothの両方に効きます。
+
+| UF2 | 既定 |
+| --- | --- |
+| `rokibo_rev2-dongle.uf2` | 送る |
+| `rokibo_rev2-dongle-plus-ips.uf2` | 送らない（画面に残量が出るため） |
+
+ディスプレイ付きドングルでこの拡張を使うには、[rokibo_rev2_xiao_ips.conf](boards/shields/rokibo_rev2_xiao_ips/rokibo_rev2_xiao_ips.conf)に`CONFIG_ROKIBO_HOST_BATTERY_REPORT=y`を追加してビルドします。
+標準のドングルで送らないようにするには、[rokibo_rev2_dongle.conf](boards/shields/rokibo_rev2/rokibo_rev2_dongle.conf)に`CONFIG_ROKIBO_HOST_BATTERY_REPORT=n`を追加します。
+どちらの設定でも、ドングルの画面とLEDの残量表示は変わりません。
+送らない設定でも、Bluetoothで接続したPCにはドングル自身の電池残量が表示されることがあります。ドングルに電池はないので、この値に意味はありません。
 
 ## ドングル構成での右側の電池持ち
 

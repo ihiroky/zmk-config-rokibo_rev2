@@ -1,7 +1,8 @@
 if(CONFIG_SHIELD_ROKIBO_REV2_DONGLE)
   zephyr_library()
   zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/include)
-  zephyr_library_sources(src/dongle_battery_hid.c src/dongle_usb_preference.c)
+  zephyr_library_sources(src/dongle_usb_preference.c)
+  zephyr_library_sources_ifdef(CONFIG_ROKIBO_HOST_BATTERY_REPORT src/dongle_battery_hid.c)
   zephyr_library_sources_ifdef(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS
     src/dongle_ui/ui.c
     src/dongle_ui/key_display.c

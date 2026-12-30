@@ -33,3 +33,25 @@ config ZMK_SPLIT
     default y
 
 endif # SHIELD_ROKIBO_REV2_LEFT
+
+if SHIELD_ROKIBO_REV2_DONGLE
+
+config ROKIBO_HOST_BATTERY_REPORT
+    bool "Report the battery levels of both halves to the host"
+    default y if !SHIELD_ROKIBO_REV2_XIAO_IPS
+    help
+      Sends the levels through a vendor USB HID interface, for
+      zmk-split-battery-tray, and through a Bluetooth battery service.
+      The dongle's own display and LED show the levels either way.
+      The standard Bluetooth battery service for the dongle itself is
+      not affected.
+
+# Keyboard and mouse, virtual touchpad, and optionally the battery report.
+config USB_HID_DEVICE_COUNT
+    default 3 if ROKIBO_HOST_BATTERY_REPORT
+    default 2
+
+config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY
+    default y if ROKIBO_HOST_BATTERY_REPORT
+
+endif # SHIELD_ROKIBO_REV2_DONGLE
