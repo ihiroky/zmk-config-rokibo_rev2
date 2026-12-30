@@ -1,0 +1,14 @@
+description: Restarts the central, whichever half the key is on
+
+compatible: "rokibo,behavior-central-reset"
+
+include: zero_param.yaml
+
+properties:
+  type:
+    type: int
+    default: 0
+    description: Value passed to sys_reboot(), such as RST_UF2.
+  bootloader:
+    type: boolean
+    description: Start the bootloader on boards that use the retained boot mode instead of type.
