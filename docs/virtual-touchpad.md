@@ -24,6 +24,17 @@ Studioで保存した割り当てが優先されるため、反映されない�
 両centralで共通の値を[rokibo_rev2-virtual-touchpad.dtsi](../boards/shields/rokibo_rev2/rokibo_rev2-virtual-touchpad.dtsi)に置く。
 値の根拠はモジュールの設計文書を参照。
 
+## 設定の変更
+
+感度、向き、慣性などは、[Rokibo Studio](https://github.com/ihiroky/rokibo-studio)の「タッチパッド」画面から、書き込み直さずに変更できる。
+パッドの大きさ（`width`、`height`）はビルド時の値で決まり、Studioからは変えられない。
+
+- 変更は次に`&vtp`のキーを押したときから効く。
+- 設定は接続中のcentralに保存されるため、ドングルと右側では別の値になる。
+- 保存した値は、ファームウェアを書き換えてもdtsiの値より優先される。
+
+各項目の意味と範囲は、モジュールの[Parameters](https://github.com/ihiroky/zmk-module-virtual-touchpad#parameters)を参照。
+
 ## 手元のモジュールでのビルド
 
 モジュールを変更して試すときは、[ローカルビルド](dya-studio-migration.md#ローカルビルド)の手順で、`--local-module`にモジュールのチェックアウトを指定する。
@@ -43,5 +54,6 @@ docker run --rm --user "$(id -u):$(id -g)" \
 ## 未確認の項目
 
 - 3本指、4本指のタップ（実機）
-- `swipe-scale-y-percent`を200にした後の、上下スワイプの感触
+- `swipe-scale-percent`を800にした後の、スワイプの感触
+- Rokibo Studioからの設定変更（実機）
 - Windowsでの動作全般

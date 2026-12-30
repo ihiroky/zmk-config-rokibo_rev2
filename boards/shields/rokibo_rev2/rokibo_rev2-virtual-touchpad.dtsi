@@ -10,7 +10,9 @@
         width = <20000>;
         height = <16000>;
         zoom-counts = <400>; // ball motion that doubles the zoom
-        swipe-scale-y-percent = <200>; // vertical three- and four-finger swipes
+        coast-speed = <45>; // mm/s needed for inertia; less starts it more easily
+        coast-boost-percent = <70>; // less gives shorter inertia
+        swipe-scale-percent = <800>; // three- and four-finger swipes; more is faster
         invert-x;
         invert-y;
     };
