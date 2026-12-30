@@ -108,7 +108,7 @@ ZMK_SUBSCRIPTION(rokibo_battery_hid, zmk_peripheral_battery_state_changed);
 ZMK_SUBSCRIPTION(rokibo_battery_hid, zmk_usb_conn_state_changed);
 
 static int battery_hid_init(void) {
-    const struct device *dev = device_get_binding("HID_1");
+    const struct device *dev = device_get_binding("HID_2");
     if (!dev) {
         LOG_ERR("Battery HID interface unavailable");
         return -ENODEV;
