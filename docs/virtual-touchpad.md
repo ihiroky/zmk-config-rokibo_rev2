@@ -54,6 +54,6 @@ docker run --rm --user "$(id -u):$(id -g)" \
 ## 未確認の項目
 
 - 3本指、4本指のタップ（実機）
-- `swipe-scale-percent`を800にした後の、スワイプの感触
+- `swipe-scale-percent`を1200にした後の、スワイプの感触
 - Rokibo Studioからの設定変更（実機）
 - Windowsでの動作全般
