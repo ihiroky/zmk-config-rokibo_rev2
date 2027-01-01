@@ -58,7 +58,7 @@ manifest:
       revision: 8f586f26b7d0ad0ee7b2a426720df34be212f993 # main
     - name: zmk-module-virtual-touchpad
       remote: ihiroky
-      revision: 02537bfa88cdfd627753ed8dd65943ad1744f919 # main
+      revision: 4fea2f34701cf2ef5e15ca7c12214a507564afe0 # main
     - name: zmk-rgbled-widget
       remote: caksoylar
       revision: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b # main
