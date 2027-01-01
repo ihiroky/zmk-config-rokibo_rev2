@@ -49,7 +49,7 @@ zmk-module-ble-management
 zmk-module-runtime-input-processor
   License : MIT
   Source  : https://github.com/ihiroky/zmk-module-runtime-input-processor
-  Commit  : f6daa859a1f5b42cbc2d8cad2c49c4e8939c6719
+  Commit  : c8478b24da050c33eca2ab69d2060a1ab7de7b81
 
 zmk-rgbled-widget
   License : MIT
