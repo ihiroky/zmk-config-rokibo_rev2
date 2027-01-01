@@ -4,8 +4,8 @@ THIRD-PARTY SOFTWARE NOTICES AND LICENSES
 各ソフトウェアの著作権は、それぞれの著作権者に帰属します。
 This product's firmware includes the open source software listed below.
 
-ZMK、zmk-feature-custom-settings、zmk-feature-runtime-combo には、本製品向けのパッチを適用しています。
-Patches for this product are applied to ZMK, zmk-feature-custom-settings, and zmk-feature-runtime-combo.
+ZMK には、本製品向けのパッチを適用しています。
+Patches for this product are applied to ZMK.
 
 ==============================================================================
 COMPONENTS
@@ -24,12 +24,12 @@ ZMK Studio messages
 zmk-driver-pmw3610-with-custom-studio-rpc
   License : MIT
   Source  : https://github.com/ihiroky/zmk-driver-pmw3610-with-custom-studio-rpc
-  Commit  : baa75eb518bac27c562ce3cadbd1b497062039aa
+  Commit  : 6e3dad43deb2a27c07a6887270cd6770493c2d8c
 
 zmk-feature-custom-settings
   License : MIT
-  Source  : https://github.com/cormoran/zmk-feature-custom-settings
-  Commit  : c6a7fef3a3be3d3ace5de9a4b0628c6418cd1f3f
+  Source  : https://github.com/ihiroky/zmk-feature-custom-settings
+  Commit  : 490ae0cc2ca8ae0dfa7a2b8f6e78510ee2421530
 
 zmk-feature-runtime-macro
   License : MIT
