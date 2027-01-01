@@ -65,7 +65,7 @@
 - USB Studio RPC は XIAO BLE が持つ CDC ポートを使う。ディープスリープは左右のシールドで有効にし、USB ドングルでは無効にする。
 - Studio の送信中に CDC のバッファが満杯になった場合は、USB の処理を継続できるよう送信コールバックから戻り、次の通知で再開する。 [Studio UART の修正](../patches/zmk-dya-studio-uart.patch)
 - Studio から設定を初期化するときは、現在の割り当てが初期値と同じキーの保存データも削除する。元の実装では残り、後のファームウェアで初期キーマップを変えたときに古い割り当てが優先される。あわせて未保存の変更を破棄し、レイヤー名も再起動を待たずに初期値へ戻す。現在のレイヤー数やキー数の範囲外にある保存データは読み飛ばし、削除はしない。 [キーマップ初期化の修正](../patches/zmk-keymap-reset.patch)
-- 保存したコンボの動作は、behavior の ID 表より先に読み込まれると検証に失敗し、起動のたびに捨てられていた。読み込み時は値の範囲だけを確かめるよう、上流の未マージの修正を取り込んだ。 [読み込みの修正](../patches/zmk-custom-settings-behavior-load.patch) · [取り込み元の PR #58](https://github.com/cormoran/zmk-feature-custom-settings/pull/58)
+- 保存したコンボの動作は、behavior の ID 表より先に読み込まれると検証に失敗し、起動のたびに捨てられていた。読み込み時は値の範囲だけを確かめるよう、上流の未マージの修正を取り込んだ。 [修正を入れたフォーク](https://github.com/ihiroky/zmk-feature-custom-settings/tree/rokibo) · [取り込み元の PR #58](https://github.com/cormoran/zmk-feature-custom-settings/pull/58)
 - 再接続修正は外部ブランチの Zephyr 4 系向けコミットをもとに移植した。central はスキャンと GATT 探索・購読を復旧し、peripheral は Zephyr 4.1 の `recycled` コールバックと遅延処理で再広告する。電池残量の購読は再接続の判定から除外している。 [スキャン修正](https://github.com/youknowfred/zmk/commit/e96a20c6afa891250cffdfae2112e7c15d06df49) · [GATT・再広告の修正](https://github.com/youknowfred/zmk/commit/d62e565c8bf0d09512cd1d63775cdffb7d75cb59) · [DYA 向けの移植パッチ](../patches/zmk-dya-split-reconnect.patch)
 
 ### ローカルビルド
@@ -147,7 +147,7 @@ PMW3610 の診断の中継はこの状態になる前は正常に応答した。
   元の実装は要求と通知を毎回240バイトの固定長で送る。
   MTU の更新だけでは、200 ms間隔で CPI を4回書き込むと最初の1回しか右側に反映されず、全設定の一覧を取得する間は約3秒カーソル移動が止まった。
   実データ長だけを送るパッチを右側とドングルに入れると、20 ms間隔の4回の書き込みがすべて反映され、一覧取得中もカーソル移動は途切れなかった。
-  PMW3610 ドライバーの中継と同じ方式。 [中継ペイロードのパッチ](../patches/zmk-custom-settings-relay-payload.patch)
+  PMW3610 ドライバーの中継と同じ方式。 この修正はフォークに入れてある。 [Custom Settings のフォーク](https://github.com/ihiroky/zmk-feature-custom-settings/tree/rokibo)
 
 間隔を空けずに6回書き込むと最後の1回が欠落した。
 一覧要求を続けて送った場合、ドングルは最後の1件だけを中継する。
