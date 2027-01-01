@@ -133,7 +133,7 @@ Rokibo 固有のファームウェア機能は、DYA Studio の Level 3 の構�
 書き込み系の要求は Studio のロックが解除されているときだけ受け付ける。
 ファームウェアが保存値を読み出して既存の変換処理に反映し、設定の初期値は Devicetree から取る。
 コンボは DYA Studio と同じ Runtime Combo モジュールを両 central で使う。設定は本体のフラッシュに保存し、対象レイヤーはモジュールがレイヤーの並び順で判定するため、レイヤーを並べ替えたときはコンボの対象レイヤーを選び直す。発動時の動作は Studio RPC が公開する既存の Behavior から選べる。
-[Runtime Combo モジュール](https://github.com/cormoran/zmk-feature-runtime-combo) · [Rokibo Studio のコンボ操作](https://github.com/ihiroky/rokibo-studio#マクロとコンボ)
+[Runtime Combo モジュール](https://github.com/ihiroky/zmk-feature-runtime-combo) · [Rokibo Studio のコンボ操作](https://github.com/ihiroky/rokibo-studio#マクロとコンボ)
 
 ### キー動作
 
