@@ -1,0 +1,5 @@
+# The firmware for the build host has no display. Define its settings without it.
+config SHIELD_ROKIBO_REV2_XIAO_IPS
+    def_bool y
+
+rsource "../../boards/shields/rokibo_rev2_xiao_ips/Kconfig.defconfig"

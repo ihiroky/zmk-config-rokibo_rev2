@@ -36,5 +36,5 @@ if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_CENTRAL_RESET_ENABLED AND (NOT CONFIG_ZMK_SPLIT
 endif()
 
 if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS)
-  target_sources(app PRIVATE src/dongle_ui/settings.c)
+  include(src/dongle_ui/settings.cmake)
 endif()
