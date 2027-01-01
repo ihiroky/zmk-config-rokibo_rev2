@@ -108,7 +108,7 @@ Studio では `Dongle Display` という名前で、ほかのキーにも割り�
 
 次の値は、Rokibo Studio の「ディスプレイ」で変更できます。
 変更はドングルに保存され、ロゴの表示時間は次の起動から、ほかの項目はすぐに反映されます。
-Studio のサブシステムは `rokibo__display` で、値は Custom Settings RPC で読み書きします。
+Studio のサブシステムは `rokibo__display` で、全項目の読み取りと一括保存に対応しています。 [要求の定義](../proto/rokibo/display/display.proto)
 
 | Studio の項目 | キー | 範囲 |
 | --- | --- | --- |
@@ -118,7 +118,8 @@ Studio のサブシステムは `rokibo__display` で、値は Custom Settings R
 | 黄で表示する下限（%） | `battery_low` | 1〜100 |
 | キー表示の配列 | `layout_us` | `false`（JIS）／`true`（US） |
 
-緑の下限が黄の下限より小さい場合は、黄の下限を緑の下限としても使います。
+緑の下限は黄の下限以上にします。小さい値は保存できません。
+DYA Studio などで1項目ずつ変更して逆転した場合は、黄の下限を緑の下限としても使います。
 配列は KEY1 の長押しで切り替える値と共通です。
 以前のファームウェアで選んだ配列は、更新後の初回起動時に引き継ぎます。
 

@@ -1,0 +1,4 @@
+name: rokibo-display-test
+build:
+  cmake: .
+  kconfig: Kconfig

@@ -1,0 +1,80 @@
+// Messages of the Studio subsystem "rokibo__display".
+//
+// Firmware before these messages answers every request to this subsystem with
+// the generic error of ZMK Studio (meta.simple_error), also while it is locked.
+syntax = "proto3";
+
+package rokibo.display;
+
+// In a request, omitted fields stay as they are.
+message Settings {
+    // 0 to 86400. 0 keeps the display on.
+    optional uint32 auto_off_seconds = 1;
+    // 0 to 60000. Used at the next start.
+    optional uint32 logo_ms = 2;
+    // 1 to 100. Lower levels are red.
+    optional uint32 battery_low = 3;
+    // battery_low to 100. Lower levels are yellow.
+    optional uint32 battery_good = 4;
+    // Show keys in the US layout instead of JIS. KEY1 on the dongle changes it, too.
+    optional bool layout_us = 5;
+}
+
+message SettingsState {
+    // 1: the requests below are available.
+    uint32 api_version = 1;
+    Settings values = 2;
+    // The values in the firmware.
+    Settings defaults = 3;
+    // A client changed a setting without saving it.
+    bool unsaved = 4;
+    // Calculated from the values. Only compare it for equality.
+    uint32 revision = 5;
+}
+
+// Works while Studio is locked.
+message GetSettingsRequest {}
+
+// Stores all given values or none. The answer has the stored state.
+message ApplyRequest {
+    // If given, fail with ERROR_CODE_CONFLICT unless this is the current revision.
+    optional uint32 expected_revision = 1;
+    Settings values = 2;
+}
+
+// Returns to the stored values.
+message DiscardRequest {}
+
+// The numbers match ErrorCode in the rokibo__trackball subsystem.
+enum ErrorCode {
+    ERROR_CODE_UNSPECIFIED = 0;
+    ERROR_CODE_LOCKED = 1;
+    ERROR_CODE_INVALID_ARGUMENT = 2;
+    ERROR_CODE_CONFLICT = 3;
+    ERROR_CODE_UNSAVED_CHANGES = 4;
+    ERROR_CODE_UNSUPPORTED = 5;
+    ERROR_CODE_STORAGE_FAILED = 6;
+    ERROR_CODE_STATE_UNKNOWN = 7;
+    ERROR_CODE_PERIPHERAL_UNAVAILABLE = 8;
+}
+
+message ErrorResponse {
+    // For logs. Clients decide by code.
+    string message = 1;
+    ErrorCode code = 2;
+}
+
+message Request {
+    oneof request_type {
+        GetSettingsRequest get_settings = 1;
+        ApplyRequest apply = 2;
+        DiscardRequest discard = 3;
+    }
+}
+
+message Response {
+    oneof response_type {
+        ErrorResponse error = 1;
+        SettingsState settings = 2;
+    }
+}
