@@ -24,6 +24,8 @@ if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS OR CONFIG_SHIELD_ROKIBO_REV2_TRACKBALL_SPL
   target_sources(app PRIVATE src/display_sensor_settings.c)
 endif()
 
+target_sources_ifdef(CONFIG_ZMK_RUNTIME_COMBO_STUDIO_RPC app PRIVATE src/runtime_combo_reset.c)
+
 if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_DISPLAY_ENABLED AND (NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
   zephyr_include_directories(include)
   target_sources(app PRIVATE src/ips/behavior.c)

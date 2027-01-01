@@ -52,7 +52,7 @@ manifest:
       revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4 # main
     - name: zmk-module-runtime-input-processor
       remote: ihiroky
-      revision: d3e20f1345beceab27a22ffcbe47befcc5dce5a2 # main
+      revision: a4c52d28d9f8ff7198f895dd38ed83f33f9eb1b8 # main
     - name: zmk-module-runtime-behaviors
       remote: ihiroky
       revision: 7b5aeca886b2e833645b0761b1764c84f57f815f # main
