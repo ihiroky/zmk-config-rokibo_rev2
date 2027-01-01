@@ -55,7 +55,7 @@ manifest:
       revision: a4c52d28d9f8ff7198f895dd38ed83f33f9eb1b8 # main
     - name: zmk-module-runtime-behaviors
       remote: ihiroky
-      revision: 7b5aeca886b2e833645b0761b1764c84f57f815f # main
+      revision: 8f586f26b7d0ad0ee7b2a426720df34be212f993 # main
     - name: zmk-module-virtual-touchpad
       remote: ihiroky
       revision: 02537bfa88cdfd627753ed8dd65943ad1744f919 # main
