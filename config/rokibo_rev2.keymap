@@ -26,6 +26,7 @@
 
 &trackball_motion {
     settings-processor = <&scroll_runtime_input_processor>;
+    pointer-processor = <&mouse_runtime_input_processor>;
 };
 
 &scroll_runtime_input_processor {
