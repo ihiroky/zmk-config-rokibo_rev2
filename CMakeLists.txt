@@ -20,8 +20,12 @@ if(CONFIG_SHIELD_ROKIBO_REV2_DONGLE)
   )
 endif()
 
-if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS OR CONFIG_SHIELD_ROKIBO_REV2_TRACKBALL_SPLIT)
+if(CONFIG_SHIELD_ROKIBO_REV2_DONGLE OR CONFIG_SHIELD_ROKIBO_REV2_TRACKBALL_SPLIT)
   target_sources(app PRIVATE src/display_sensor_settings.c)
+endif()
+
+if(CONFIG_SHIELD_ROKIBO_REV2_DONGLE AND CONFIG_ZMK_STUDIO)
+  target_sources(app PRIVATE src/reset_right_half_check.c)
 endif()
 
 target_sources_ifdef(CONFIG_ZMK_RUNTIME_COMBO_STUDIO_RPC app PRIVATE src/runtime_combo_reset.c)
