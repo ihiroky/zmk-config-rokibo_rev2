@@ -40,13 +40,13 @@ manifest:
       revision: 6e3dad43deb2a27c07a6887270cd6770493c2d8c # main
     - name: zmk-feature-custom-settings
       remote: ihiroky
-      revision: 2cae5a74f77e8697ef5539e87dd941fc764232d9 # rokibo
+      revision: 4e8932570231f154599c60dd3ccea96f97dd7b34 # rokibo
     - name: zmk-feature-runtime-macro
-      remote: cormoran
-      revision: 38530962eb7061b60efcb98e84585cfb1f0cb6de # main
+      remote: ihiroky
+      revision: 4e30e6b235b09812af57ef574f9fd70b172a2fe3 # main
     - name: zmk-feature-runtime-combo
       remote: ihiroky
-      revision: bdfacf5f230db77bb139214f0ec472e4cf42fac6 # main
+      revision: 7696c9b497912e5e1c70a0a0fa14a1482f119fba # main
     - name: zmk-module-ble-management
       remote: cormoran
       revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4 # main

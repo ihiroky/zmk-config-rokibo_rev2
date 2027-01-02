@@ -92,7 +92,7 @@ Studio の操作がないまま10分経つか、出力先が USB から Bluetoot
 
 1. [構成表](#構成と書き込むuf2)で使う central の UF2 を確認し、書き込んでから USB で接続し、[ロックを解除](#studio-のロックを解除する)します。 [DYA Studio](https://studio.dya.cormoran.works/)
 2. DYA Studio の「マクロ&コンボ」でマクロを作成し、実行するキー操作を設定して保存します。作成時に割り当てられたスロット番号を確認します。
-3. キーマップ画面で使いたいキーに「Runtime Macro」を割り当て、そのスロット番号を指定してキーマップを保存します。ソースで割り当てる場合は `&rmacro 0` のように記述し、`0` を対象のスロット番号に置き換えます。 [Runtime Macro の使い方](https://github.com/cormoran/zmk-feature-runtime-macro#user-guide)
+3. キーマップ画面で使いたいキーに「Runtime Macro」を割り当て、そのスロット番号を指定してキーマップを保存します。ソースで割り当てる場合は `&rmacro 0` のように記述し、`0` を対象のスロット番号に置き換えます。 [Runtime Macro の使い方](https://github.com/ihiroky/zmk-feature-runtime-macro#user-guide)
 
 ## USB接続時に左右の電池残量を表示する
 
