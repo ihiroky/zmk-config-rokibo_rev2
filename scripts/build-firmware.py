@@ -1,4 +1,4 @@
-"""Test the display settings and build every target in build.yaml.
+"""Run the tests and build every target in build.yaml.
 
 Usage: python3 scripts/build-firmware.py [--local-module PATH ...]
 
@@ -58,18 +58,18 @@ def prepare_workspace(local_modules=()):
     apply_patch("zmk", "zmk-keymap-reset.patch")
 
 
-def test_display(modules):
-    """Run tests/display in a firmware for the build host."""
-    build_dir = output / "test-display"
+def run_test(name, modules):
+    """Run a test from tests/ in a firmware for the build host."""
+    build_dir = output / f"test-{name}"
     run("west", "build", "-p", "always", "-s", "zmk/app", "-d", str(build_dir),
         "-b", "native_sim//zmk_test_mock", "--",
         f"-DZephyr_DIR={workspace / 'zephyr/share/zephyr-package/cmake'}",
-        f"-DZMK_CONFIG={repo / 'tests/display'}",
-        f"-DZMK_EXTRA_MODULES={';'.join(map(str, modules))}")
+        f"-DZMK_CONFIG={repo / 'tests' / name}",
+        f"-DZMK_EXTRA_MODULES={';'.join(map(str, [repo / 'tests' / name, *modules]))}")
     test = subprocess.run([build_dir / "zephyr/zmk.exe"], capture_output=True, text=True,
                           timeout=60)
-    if "display test: ok" not in test.stdout:
-        raise SystemExit(test.stdout[-4000:] + "\nThe display test failed")
+    if f"{name} test: ok" not in test.stdout:
+        raise SystemExit(test.stdout[-4000:] + f"\nThe {name} test failed")
 
 
 def main():
@@ -82,7 +82,8 @@ def main():
             parser.error(f"{path} is not a Zephyr module")
     prepare_workspace(local_modules)
 
-    test_display([repo / "tests/display", *local_modules])
+    for name in ("display", "reset"):
+        run_test(name, local_modules)
     extra_modules = ";".join(str(path) for path in [repo, *local_modules])
     targets = yaml.safe_load((repo / "build.yaml").read_text())["include"]
     artifacts.mkdir(parents=True, exist_ok=True)
