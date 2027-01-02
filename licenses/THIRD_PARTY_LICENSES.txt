@@ -29,22 +29,22 @@ zmk-driver-pmw3610-with-custom-studio-rpc
 zmk-feature-custom-settings
   License : MIT
   Source  : https://github.com/ihiroky/zmk-feature-custom-settings
-  Commit  : 2cae5a74f77e8697ef5539e87dd941fc764232d9
+  Commit  : 4e8932570231f154599c60dd3ccea96f97dd7b34
 
 zmk-feature-runtime-macro
   License : MIT
-  Source  : https://github.com/cormoran/zmk-feature-runtime-macro
-  Commit  : 38530962eb7061b60efcb98e84585cfb1f0cb6de
+  Source  : https://github.com/ihiroky/zmk-feature-runtime-macro
+  Commit  : 4e30e6b235b09812af57ef574f9fd70b172a2fe3
 
 zmk-feature-runtime-combo
   License : MIT
   Source  : https://github.com/ihiroky/zmk-feature-runtime-combo
-  Commit  : bdfacf5f230db77bb139214f0ec472e4cf42fac6
+  Commit  : 7696c9b497912e5e1c70a0a0fa14a1482f119fba
 
 zmk-module-ble-management
   License : MIT
-  Source  : https://github.com/cormoran/zmk-module-ble-management
-  Commit  : 57738cc4fc6ba80e82a7ac57741a0339cb186cd4
+  Source  : https://github.com/ihiroky/zmk-module-ble-management
+  Commit  : f417fa2b0feec6b4016fac8782bb6a3a909509ad
 
 zmk-module-runtime-input-processor
   License : MIT
