@@ -11,6 +11,7 @@ from pathlib import Path
 import argparse
 import shutil
 import subprocess
+import tempfile
 
 import yaml
 
@@ -66,8 +67,10 @@ def run_test(name, modules):
         f"-DZephyr_DIR={workspace / 'zephyr/share/zephyr-package/cmake'}",
         f"-DZMK_CONFIG={repo / 'tests' / name}",
         f"-DZMK_EXTRA_MODULES={';'.join(map(str, [repo / 'tests' / name, *modules]))}")
-    test = subprocess.run([build_dir / "zephyr/zmk.exe"], capture_output=True, text=True,
-                          timeout=60)
+    # The simulated flash is a file in the working directory. Start with an empty one.
+    with tempfile.TemporaryDirectory() as directory:
+        test = subprocess.run([build_dir / "zephyr/zmk.exe"], capture_output=True, text=True,
+                              timeout=60, cwd=directory)
     if f"{name} test: ok" not in test.stdout:
         raise SystemExit(test.stdout[-4000:] + f"\nThe {name} test failed")
 
@@ -82,7 +85,7 @@ def main():
             parser.error(f"{path} is not a Zephyr module")
     prepare_workspace(local_modules)
 
-    for name in ("display", "reset"):
+    for name in ("display", "reset", "reset-ids"):
         run_test(name, local_modules)
     extra_modules = ";".join(str(path) for path in [repo, *local_modules])
     targets = yaml.safe_load((repo / "build.yaml").read_text())["include"]

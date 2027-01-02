@@ -28,6 +28,10 @@ if(CONFIG_SHIELD_ROKIBO_REV2_DONGLE AND CONFIG_ZMK_STUDIO)
   target_sources(app PRIVATE src/reset_right_half_check.c)
 endif()
 
+if(CONFIG_ZMK_STUDIO_RPC AND CONFIG_SETTINGS_NVS)
+  target_sources(app PRIVATE src/reset_release_ids.c)
+endif()
+
 target_sources_ifdef(CONFIG_ZMK_RUNTIME_COMBO_STUDIO_RPC app PRIVATE src/runtime_combo_reset.c)
 
 if(CONFIG_DT_HAS_ROKIBO_BEHAVIOR_DISPLAY_ENABLED AND (NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
