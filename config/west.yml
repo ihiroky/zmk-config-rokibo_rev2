@@ -48,8 +48,8 @@ manifest:
       remote: ihiroky
       revision: 7696c9b497912e5e1c70a0a0fa14a1482f119fba # main
     - name: zmk-module-ble-management
-      remote: cormoran
-      revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4 # main
+      remote: ihiroky
+      revision: f417fa2b0feec6b4016fac8782bb6a3a909509ad # main
     - name: zmk-module-runtime-input-processor
       remote: ihiroky
       revision: a4c52d28d9f8ff7198f895dd38ed83f33f9eb1b8 # main
