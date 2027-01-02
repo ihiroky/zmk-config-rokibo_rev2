@@ -46,3 +46,8 @@ endif()
 if(CONFIG_SHIELD_ROKIBO_REV2_XIAO_IPS)
   include(src/dongle_ui/settings.cmake)
 endif()
+
+# The halves run on batteries. The dongle is powered over USB.
+if(CONFIG_SHIELD_ROKIBO_REV2_LEFT OR CONFIG_SHIELD_ROKIBO_REV2_RIGHT)
+  target_sources(app PRIVATE src/ext_flash_suspend.c)
+endif()
