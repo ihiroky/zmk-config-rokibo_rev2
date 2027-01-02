@@ -31,7 +31,7 @@ COMPONENTS = [
      "https://github.com/cormoran/zmk-feature-runtime-macro", "MIT",
      "zmk-feature-runtime-macro/LICENSE"),
     ("zmk-feature-runtime-combo", "zmk-feature-runtime-combo",
-     "https://github.com/cormoran/zmk-feature-runtime-combo", "MIT",
+     "https://github.com/ihiroky/zmk-feature-runtime-combo", "MIT",
      "zmk-feature-runtime-combo/LICENSE"),
     ("zmk-module-ble-management", "zmk-module-ble-management",
      "https://github.com/cormoran/zmk-module-ble-management", "MIT",
